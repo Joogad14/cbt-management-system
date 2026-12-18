@@ -1,0 +1,258 @@
+@import "tailwindcss";
+
+@import "katex/dist/katex.min.css";
+@import "mathlive/static.css";
+@import "mathlive/fonts.css";
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Welcome Page Animations */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.8s ease-out both;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* =========================================================
+   ADMIN LOGIN ANIMATIONS
+========================================================= */
+
+@keyframes adminFadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes adminFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes adminLogin {
+  from {
+    opacity: 0;
+    transform: translateX(35px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes adminWave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(18deg);
+  }
+
+  50% {
+    transform: rotate(-8deg);
+  }
+
+  75% {
+    transform: rotate(15deg);
+  }
+}
+
+@keyframes adminShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-6px);
+  }
+
+  50% {
+    transform: translateX(6px);
+  }
+
+  75% {
+    transform: translateX(-4px);
+  }
+}
+
+.animate-admin-fade-down {
+  animation: adminFadeDown 0.8s ease-out both;
+}
+
+.animate-admin-fade-up {
+  animation: adminFadeUp 0.8s ease-out 0.25s both;
+}
+
+.animate-admin-login {
+  animation: adminLogin 0.8s ease-out both;
+}
+
+.animate-admin-wave {
+  animation: adminWave 1.5s ease-in-out 0.8s both;
+  transform-origin: 70% 70%;
+}
+
+.animate-admin-shake {
+  animation: adminShake 0.45s ease-in-out;
+}
+
+/* =========================================================
+   GLOBAL TOAST ANIMATIONS
+========================================================= */
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(35px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes toastProgress {
+  from {
+    width: 100%;
+  }
+
+  to {
+    width: 0%;
+  }
+}
+
+.animate-toast-in {
+  animation: toastIn 0.35s ease-out both;
+}
+
+.animate-toast-progress {
+  animation-name: toastProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@import "katex/dist/katex.min.css";
+@import "mathlive/fonts.css";
+
+.question-editor-content .tiptap {
+  min-height: 180px;
+  outline: none;
+}
+
+.question-editor-content .tiptap p {
+  margin: 0.5rem 0;
+}
+
+.question-editor-content .tiptap ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+}
+
+.question-editor-content .tiptap ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+}
+
+.question-editor-content .tiptap img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+.question-editor-content .tiptap .Tiptap-mathematics-inline {
+  display: inline-block;
+}
+
+.question-editor-content .tiptap .Tiptap-mathematics-block {
+  margin: 16px 0;
+  text-align: center;
+}
+
+
+/* Mathematical equations inside examination questions */
+
+.question-rich-content .question-equation-rendered {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 100%;
+}
+
+.question-rich-content .katex {
+  font-size: 1.05em;
+}
+
+.question-rich-content .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 0;
+}
+
+
+@media (max-width: 640px) {
+  @keyframes toastIn {
+    from {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.96);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}

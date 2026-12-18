@@ -1,0 +1,360 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+
+import {
+  FaArrowLeft,
+  FaEnvelope,
+  FaLock,
+  FaPaperPlane,
+  FaShieldAlt,
+  FaSpinner,
+} from "react-icons/fa";
+
+import { useToast } from "@/context/ToastContext";
+
+export default function ForgotPasswordPage() {
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const { showToast } = useToast();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!email.trim()) {
+      showToast(
+        "Please enter your teacher email address.",
+        "warning"
+      );
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(
+        "/api/auth/teacher/forgot-password",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: email.trim(),
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message ||
+            "Something went wrong. Please try again."
+        );
+      }
+
+      /*
+       * The API intentionally returns the same message
+       * whether or not the teacher email exists.
+       */
+      showToast(
+        "If a teacher account exists with that email, a password reset link has been sent.",
+        "success"
+      );
+
+      setEmail("");
+    } catch (error) {
+      console.error("Teacher forgot password error:", error);
+
+      showToast(
+        error.message ||
+          "Unable to process your request. Please try again.",
+        "error"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-slate-100">
+      <div className="min-h-screen lg:grid lg:grid-cols-[46%_54%]">
+
+        {/* LEFT BRANDING PANEL */}
+        <section className="relative hidden min-h-screen overflow-hidden bg-[#680000] lg:flex">
+          <div className="absolute inset-0">
+            <Image
+              src="/images/school-buildingg.jpeg"
+              alt="St. Peter Catholic College"
+              fill
+              priority
+              sizes="46vw"
+              className="object-cover"
+            />
+
+            <div className="absolute inset-0 bg-[#680000]/55" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#520000]/65 via-[#680000]/85 to-[#3f0000]/55" />
+          </div>
+
+          {/* Decorative Shapes */}
+          <div className="absolute -left-32 -top-32 h-80 w-80 rounded-full border border-white/10" />
+          <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full border-[40px] border-white/5" />
+          <div className="absolute -right-32 -top-20 h-72 w-72 rounded-full border-[30px] border-white/5" />
+
+          {/* Branding Content */}
+          <div className="relative z-10 flex w-full flex-col justify-between px-10 py-10 xl:px-14">
+
+            {/* School Branding */}
+            <div>
+              <div className="flex items-center gap-5">
+                <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-white p-2 shadow-2xl">
+                  <Image
+                    src="/images/school-logo.jpeg"
+                    alt="St. Peter Catholic College Logo"
+                    fill
+                    priority
+                    sizes="96px"
+                    className="object-contain"
+                  />
+                </div>
+
+                <div>
+                  <h1 className="text-3xl font-extrabold tracking-tight text-white xl:text-4xl">
+                    ST. PETER
+                  </h1>
+
+                  <p className="mt-1 text-base font-bold tracking-[0.18em] text-red-100">
+                    CATHOLIC COLLEGE
+                  </p>
+
+                  <div className="my-3 h-px w-56 bg-white/30" />
+
+                  <p className="text-xs font-semibold tracking-[0.28em] text-white">
+                    TEACHER PORTAL
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-8 text-lg font-medium italic text-red-100">
+                For Faith • Knowledge • Service
+              </p>
+            </div>
+
+            {/* Security Message */}
+            <div className="max-w-md">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-2xl text-white backdrop-blur-sm">
+                <FaLock />
+              </div>
+
+              <h2 className="text-2xl font-bold text-white">
+                Your account security matters to us.
+              </h2>
+
+              <p className="mt-3 max-w-sm text-sm leading-6 text-red-100">
+                We use secure methods to protect your teacher
+                information and keep your account safe.
+              </p>
+
+              <div className="mt-8 h-px w-full max-w-sm bg-white/10" />
+
+              <p className="mt-6 text-xs leading-5 text-red-200">
+                Opposite Government College, Apata, Ibadan,
+                Oyo State, Nigeria.
+              </p>
+            </div>
+
+          </div>
+        </section>
+
+        {/* RIGHT FORM PANEL */}
+        <section className="relative flex min-h-screen items-center justify-center overflow-hidden bg-white px-5 py-10 sm:px-8 lg:px-12 xl:px-20">
+
+          {/* Decorative Background */}
+          <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-red-50" />
+          <div className="pointer-events-none absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-red-50/70" />
+
+          <div className="relative z-10 w-full max-w-[520px]">
+
+            {/* Mobile Branding */}
+            <div className="mb-8 flex items-center justify-center lg:hidden">
+              <div className="flex items-center gap-3">
+
+                <div className="relative h-16 w-16 overflow-hidden rounded-xl bg-white p-1.5 shadow-md ring-1 ring-red-100">
+                  <Image
+                    src="/images/school-logo.jpeg"
+                    alt="St. Peter Catholic College Logo"
+                    fill
+                    priority
+                    sizes="64px"
+                    className="object-contain"
+                  />
+                </div>
+
+                <div>
+                  <h1 className="text-lg font-extrabold text-[#680000]">
+                    ST. PETER
+                  </h1>
+
+                  <p className="text-[10px] font-bold tracking-[0.16em] text-slate-600">
+                    CATHOLIC COLLEGE
+                  </p>
+
+                  <p className="mt-1 text-[8px] font-semibold tracking-[0.18em] text-[#a90000]">
+                    TEACHER PORTAL
+                  </p>
+                </div>
+
+              </div>
+            </div>
+
+            {/* Back To Login */}
+            <div className="mb-10">
+              <Link
+                href="/teacher/login"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition-colors hover:text-[#a90000]"
+              >
+                <FaArrowLeft className="text-xs" />
+                Back to Login
+              </Link>
+            </div>
+
+            {/* Forgot Password Badge */}
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-[#a90000] px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-sm">
+              <FaLock className="text-[10px]" />
+              Forgot Password
+            </div>
+
+            {/* Main Icon */}
+            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-red-50 text-3xl text-[#a90000] shadow-sm ring-8 ring-red-50/50">
+              <FaLock />
+            </div>
+
+            {/* Heading */}
+            <div>
+              <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+                Reset Your Password
+              </h2>
+
+              <p className="mt-4 max-w-md text-sm leading-6 text-slate-500 sm:text-base">
+                Enter your teacher email address and we&apos;ll
+                help you reset your password.
+              </p>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="mt-8">
+
+              <div>
+                <label
+                  htmlFor="email"
+                  className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-600"
+                >
+                  Teacher Email Address
+                </label>
+
+                <div className="relative">
+                  <FaEnvelope className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
+
+                  <input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter your email address"
+                    required
+                    autoComplete="email"
+                    disabled={loading}
+                    className="h-14 w-full rounded-xl border border-slate-200 bg-white pl-12 pr-4 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-[#a90000] focus:ring-4 focus:ring-red-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                  />
+                </div>
+              </div>
+
+              {/* Send Button */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="mt-5 flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-[#a90000] text-sm font-bold text-white shadow-lg shadow-red-900/10 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#850000] hover:shadow-xl active:translate-y-0 disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-70"
+              >
+                {loading ? (
+                  <>
+                    <FaSpinner className="animate-spin text-sm" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <FaPaperPlane className="text-sm" />
+                    Send Reset Link
+                  </>
+                )}
+              </button>
+
+            </form>
+
+            {/* Divider */}
+            <div className="my-8 flex items-center gap-4">
+              <div className="h-px flex-1 bg-slate-200" />
+
+              <span className="text-xs font-medium text-slate-400">
+                OR
+              </span>
+
+              <div className="h-px flex-1 bg-slate-200" />
+            </div>
+
+            {/* Bottom Back To Login */}
+            <div className="text-center">
+              <Link
+                href="/teacher/login"
+                className="inline-flex items-center gap-2 text-sm font-bold text-[#a90000] transition-colors hover:text-[#680000]"
+              >
+                <FaArrowLeft className="text-xs" />
+                Back to Login
+              </Link>
+            </div>
+
+            {/* Secure Card */}
+            <div className="mt-10 rounded-2xl border border-red-100 bg-red-50/60 p-5 sm:p-6">
+              <div className="flex items-start gap-4">
+
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-lg text-[#a90000] shadow-sm">
+                  <FaShieldAlt />
+                </div>
+
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Secure &amp; Protected
+                  </h3>
+
+                  <p className="mt-2 text-xs leading-5 text-slate-500">
+                    Your information is encrypted and secure.
+                    We&apos;ll never share your email address
+                    with anyone.
+                  </p>
+                </div>
+
+              </div>
+            </div>
+
+            {/* Mobile Address */}
+            <div className="mt-8 text-center lg:hidden">
+              <p className="text-[10px] leading-5 text-slate-400">
+                St. Peter Catholic College • Apata, Ibadan,
+                Oyo State, Nigeria
+              </p>
+
+              <p className="mt-1 text-[10px] font-semibold italic text-[#a90000]">
+                For Faith • Knowledge • Service
+              </p>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+  );
+}
