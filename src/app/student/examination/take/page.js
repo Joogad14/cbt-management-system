@@ -92,6 +92,9 @@ function sanitizeQuestionHtml(value) {
 
   let html = value;
 
+  // Remove unnecessary backslashes before encoded apostrophes.
+html = html.replace(/\\(?=&#39;)/gi, "");
+
   html = html.replace(
     /<(script|style|iframe|object|embed|form|input|button|textarea|select|meta|link|base)[^>]*>[\s\S]*?<\/\1\s*>/gi,
     ""
@@ -175,6 +178,15 @@ function renderQuestionEquations(html) {
   );
 }
 
+function decodeQuestionEntities(value) {
+  if (typeof value !== "string") return "";
+
+  const textarea = document.createElement("textarea");
+  textarea.innerHTML = value;
+
+  return textarea.value;
+}
+
 // --------------------------------------------------
 // RICH CONTENT
 // --------------------------------------------------
@@ -187,10 +199,17 @@ function RichContent({
     return null;
   }
 
+
   const html = sanitizeQuestionHtml(String(content));
 
-  // Convert stored LaTeX equation spans into KaTeX HTML.
-  const renderedHtml = renderQuestionEquations(html);
+// Decode entities only when the content is plain text.
+// Preserve HTML markup, including embedded images.
+const decodedHtml = hasHtmlContent(html)
+  ? html
+  : decodeQuestionEntities(html);
+
+// Convert stored LaTeX equation spans into KaTeX HTML.
+const renderedHtml = renderQuestionEquations(decodedHtml);
 
   if (!hasHtmlContent(renderedHtml)) {
     return (
@@ -255,6 +274,8 @@ export default function StudentExaminationTakePage() {
   // Track all pending saves accurately.
   const pendingSaves = useRef(0);
 
+  const sessionIdRef = useRef(null);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -307,33 +328,80 @@ export default function StudentExaminationTakePage() {
           );
         }
 
-        if (cancelled) return;
+       // -----------------------------------------------
+// RESUME SERVER-SIDE EXAMINATION SESSION
+// -----------------------------------------------
 
-        setExamData(data);
+const attemptId = data.attempt._id;
+const examinationId = data.examination._id;
 
-        setQuestions(
-          Array.isArray(data.questions) ? data.questions : []
-        );
+let sessionId = sessionStorage.getItem(
+  `examSession_${attemptId}`
+);
 
-        const restoredAnswers = {};
+if (!sessionId) {
+  sessionId = crypto.randomUUID();
 
-        for (const item of data.attempt?.answers || []) {
-          restoredAnswers[Number(item.questionNumber)] =
-            item.answer;
-        }
+  sessionStorage.setItem(
+    `examSession_${attemptId}`,
+    sessionId
+  );
+}
 
-        setAnswers(restoredAnswers);
+sessionIdRef.current = sessionId;
 
-        const endTime = new Date(
-          data.attempt.endTime
-        ).getTime();
+const sessionResponse = await fetch(
+  "/api/student/examination/session",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      action: "resume",
+      examinationId,
+      attemptId,
+      sessionId,
+    }),
+  }
+);
 
-        setRemainingSeconds(
-          Math.max(
-            0,
-            Math.floor((endTime - Date.now()) / 1000)
-          )
-        );
+const sessionData = await sessionResponse.json();
+
+if (!sessionResponse.ok || !sessionData.success) {
+  throw new Error(
+    sessionData.message ||
+      "Unable to resume your examination session."
+  );
+}
+
+if (cancelled) return;
+
+// Restore examination information.
+setExamData(data);
+
+setQuestions(
+  Array.isArray(data.questions) ? data.questions : []
+);
+
+// Restore previously saved answers.
+const restoredAnswers = {};
+
+for (const item of data.attempt?.answers || []) {
+  restoredAnswers[Number(item.questionNumber)] =
+    item.answer;
+}
+
+setAnswers(restoredAnswers);
+
+// Use the remaining time returned by the server.
+setRemainingSeconds(
+  Math.max(
+    0,
+    Number(sessionData.remainingSeconds) || 0
+  )
+);
       } catch (err) {
         if (cancelled) return;
 
@@ -426,6 +494,7 @@ export default function StudentExaminationTakePage() {
               body: JSON.stringify({
                 questionNumber,
                 answer,
+                sessionId: sessionIdRef.current,
               }),
             }
           );
@@ -558,14 +627,18 @@ export default function StudentExaminationTakePage() {
       }
 
       const response = await fetch(
-        "/api/student/examination/submit",
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+  "/api/student/examination/submit",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      sessionId: sessionIdRef.current,
+    }),
+  }
+);
 
       const data = await response.json();
 
@@ -601,6 +674,126 @@ router.replace("/student/result");
       setShowSubmitModal(false);
     }
   }, [router]);
+
+  // -----------------------------------------------
+// EXAMINATION SESSION HEARTBEAT
+// -----------------------------------------------
+
+useEffect(() => {
+  if (!examData?.attempt?._id || !examData?.examination?._id) {
+    return;
+  }
+
+  const sessionId = sessionIdRef.current;
+
+  if (!sessionId) return;
+
+  const token = localStorage.getItem("examAccessToken");
+
+  if (!token) return;
+
+  let heartbeatInProgress = false;
+
+  const sendHeartbeat = async () => {
+    if (heartbeatInProgress || submissionStarted.current) {
+      return;
+    }
+
+    heartbeatInProgress = true;
+
+    try {
+      const response = await fetch(
+        "/api/student/examination/session",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            action: "heartbeat",
+            examinationId: examData.examination._id,
+            attemptId: examData.attempt._id,
+            sessionId,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        console.error(
+          "Examination heartbeat failed:",
+          data.message
+        );
+        return;
+      }
+
+      setRemainingSeconds(
+        Math.max(0, Number(data.remainingSeconds) || 0)
+      );
+    } catch (error) {
+      console.error("Examination heartbeat error:", error);
+    } finally {
+      heartbeatInProgress = false;
+    }
+  };
+
+  const heartbeatInterval = setInterval(
+    sendHeartbeat,
+    15000
+  );
+
+  return () => {
+    clearInterval(heartbeatInterval);
+  };
+}, [examData]);
+
+
+// -----------------------------------------------
+// PAUSE EXAMINATION WHEN LEAVING THE PAGE
+// -----------------------------------------------
+
+useEffect(() => {
+  if (!examData?.attempt?._id || !examData?.examination?._id) {
+    return;
+  }
+
+  const sessionId = sessionIdRef.current;
+
+  if (!sessionId) return;
+
+  const token = localStorage.getItem("examAccessToken");
+
+  if (!token) return;
+
+  const handlePageHide = () => {
+    if (submissionStarted.current) return;
+
+    fetch("/api/student/examination/session", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        action: "pause",
+        examinationId: examData.examination._id,
+        attemptId: examData.attempt._id,
+        sessionId,
+      }),
+      keepalive: true,
+    }).catch((error) => {
+      console.error("Unable to pause examination session:", error);
+    });
+  };
+
+  window.addEventListener("pagehide", handlePageHide);
+
+  return () => {
+    window.removeEventListener("pagehide", handlePageHide);
+  };
+}, [examData]);
 
   // ------------------------------------------------
   // TIMER
@@ -941,7 +1134,9 @@ if (remainingSeconds <= 0) {
                   className="text-base font-medium leading-8 text-gray-800 sm:text-lg"
                 />
 
-                {Array.isArray(current?.images) &&
+               {Array.isArray(current?.images) &&
+                  current.images.length > 0 &&
+                  !/<img\b/i.test(current?.content || "") &&
                   current.images.map((image, index) => (
                     <QuestionImage
                       key={`question-image-${index}`}

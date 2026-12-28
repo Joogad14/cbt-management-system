@@ -9,6 +9,8 @@ import Subject from "@/models/Subject";
 import TeacherAssignment from "@/models/TeacherAssignment";
 import Question from "@/models/Question";
 import Examination from "@/models/Examination";
+import ExaminationAttempt from "@/models/ExaminationAttempt";
+import Student from "@/models/Student";
 
 export const dynamic = "force-dynamic";
 
@@ -211,6 +213,116 @@ const assignedCategories = [
     const assignedSubjectIds = [...subjectIds];
     const assignedLevels = [...classLevels];
 
+    // Count submitted results available to this teacher.
+let resultsCount = 0;
+
+if (assignments.length > 0) {
+  const activeAssignments = assignments.filter(
+    (assignment) =>
+      assignment.class?._id &&
+      assignment.subject?._id &&
+      ["SCHOOL_STUDENTS", "COMMON_ENTRANCE"].includes(
+        assignment.category
+      )
+  );
+
+  if (activeAssignments.length > 0) {
+    const submittedAttempts = await ExaminationAttempt.find({
+      status: "SUBMITTED",
+    })
+      .populate({
+        path: "student",
+        select: "_id studentType currentClass status",
+      })
+      .populate({
+        path: "examination",
+        select: "_id category subject subjectSections classes",
+      })
+      .lean();
+
+    const availableResultKeys = new Set();
+
+    for (const attempt of submittedAttempts) {
+      const student = attempt.student;
+      const examination = attempt.examination;
+
+      if (
+        !student ||
+        !examination ||
+        student.status !== "ACTIVE"
+      ) {
+        continue;
+      }
+
+      for (const assignment of activeAssignments) {
+        const classId = assignment.class._id.toString();
+        const subjectId = assignment.subject._id.toString();
+
+        if (
+          student.currentClass?.toString() !== classId
+        ) {
+          continue;
+        }
+
+        if (
+          assignment.category === "SCHOOL_STUDENTS" &&
+          (
+            student.studentType !== "SCHOOL_STUDENTS" ||
+            examination.category !== "SCHOOL_STUDENTS"
+          )
+        ) {
+          continue;
+        }
+
+        if (
+          assignment.category === "COMMON_ENTRANCE" &&
+          (
+            student.studentType !== "COMMON_ENTRANCE" ||
+            examination.category !== "COMMON_ENTRANCE"
+          )
+        ) {
+          continue;
+        }
+
+        let matchesSubject = false;
+
+        if (examination.category === "COMMON_ENTRANCE") {
+          matchesSubject = (examination.subjectSections || []).some(
+            (section) =>
+              section.subject?.toString() === subjectId &&
+              (section.classes || []).some(
+                (classItem) =>
+                  classItem?.toString() === classId
+              )
+          );
+        } else {
+          matchesSubject =
+            examination.subject?.toString() === subjectId &&
+            (examination.classes || []).some(
+              (classItem) =>
+                classItem?.toString() === classId
+            );
+        }
+
+        if (!matchesSubject) {
+          continue;
+        }
+
+        availableResultKeys.add(
+          [
+            student._id.toString(),
+            examination._id.toString(),
+            classId,
+            subjectId,
+          ].join(":")
+        );
+      }
+    }
+
+    resultsCount = availableResultKeys.size;
+  }
+}
+
     // 8. Format assignments for the dashboard
     const formattedAssignments = assignments.map((assignment) => ({
       _id: assignment._id,
@@ -340,11 +452,11 @@ const assignedCategories = [
 
         dashboard: {
           stats: {
-            classes: classIds.size,
-            subjects: subjectIds.size,
-            questions: totalQuestions,
-            results: 0,
-          },
+          classes: classIds.size,
+          subjects: subjectIds.size,
+          questions: totalQuestions,
+          results: resultsCount,
+        },
 
           questionStats: {
             total: totalQuestions,

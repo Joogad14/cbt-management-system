@@ -226,13 +226,35 @@ if (category === "SCHOOL_STUDENTS") {
   }
 }
 
-    const examinations = await Examination.find(
-      examinationFilter
-    )
-      .select("_id")
-      .lean();
+   let examinations = await Examination.find(
+  examinationFilter
+)
+  .select("_id")
+  .lean();
 
-      const statisticsExaminations =
+let examinationIds = examinations.map(
+  (exam) => exam._id
+);
+
+// Include retake examinations linked to the selected originals.
+if (category === "SCHOOL_STUDENTS" && examinationIds.length > 0) {
+  const retakeExaminations = await Examination.find({
+    category: "SCHOOL_STUDENTS",
+    isRetakeExamination: true,
+    originalExamination: { $in: examinationIds },
+  })
+    .select("_id")
+    .lean();
+
+  examinationIds = [
+    ...new Set([
+      ...examinationIds.map(String),
+      ...retakeExaminations.map((exam) => String(exam._id)),
+    ]),
+  ];
+}
+
+const statisticsExaminations =
   category === "SCHOOL_STUDENTS"
     ? await Examination.find(statisticsExaminationFilter)
         .select("_id")
@@ -243,18 +265,13 @@ const statisticsExaminationIds = statisticsExaminations.map(
   (exam) => exam._id
 );
 
-    if (!examinations.length) {
-      return NextResponse.json({
-        success: true,
-        results: [],
-        total: 0,
-      });
-    }
-
-    const examinationIds = examinations.map(
-      (exam) => exam._id
-    );
-
+if (!examinationIds.length) {
+  return NextResponse.json({
+    success: true,
+    results: [],
+    total: 0,
+  });
+}
 
 // Retrieve all students in the selected category.
 const studentFilter = {
@@ -337,7 +354,7 @@ if (!studentIds.length) {
 .populate({
   path: "examination",
   select:
-    "category title examinationSession examinationTerm assessmentType assessmentNumber subject classes subjectSections totalPossibleMarks examDate",
+  "category title examinationSession examinationTerm assessmentType assessmentNumber subject classes subjectSections totalPossibleMarks examDate originalExamination",
   populate: [
     {
       path: "subject",
@@ -359,8 +376,8 @@ if (!studentIds.length) {
 })
 
       .sort({
-         submittedAt: -1,
-        attemptNumber: -1,
+        submittedAt: -1,
+        _id: -1,
       })
            .lean();
 
@@ -382,16 +399,16 @@ const statisticsAttempts =
           },
         })
         .populate({
-          path: "examination",
-          select: "subject",
-          populate: {
-            path: "subject",
-            select: "name code",
-          },
-        })
+        path: "examination",
+        select: "subject originalExamination",
+        populate: {
+          path: "subject",
+          select: "name code",
+        },
+      })
         .sort({
-           submittedAt: -1,
-          attemptNumber: -1,
+          submittedAt: -1,
+          _id: -1,
         })
         .lean()
     : [];
@@ -413,7 +430,16 @@ for (const attempt of displayAttempts) {
     continue;
   }
 
-  const key = `${attempt.examination._id}_${attempt.student._id}`;
+  const originalExaminationId =
+  category === "SCHOOL_STUDENTS" &&
+  attempt.examination.originalExamination
+    ? String(attempt.examination.originalExamination)
+    : String(attempt.examination._id);
+
+const key =
+  category === "COMMON_ENTRANCE"
+    ? String(attempt.student._id)
+    : `${originalExaminationId}_${attempt.student._id}`;
 
   if (!groupedAttempts.has(key)) {
     groupedAttempts.set(key, []);
@@ -453,7 +479,13 @@ if (category === "SCHOOL_STUDENTS") {
   for (const attempt of statisticsAttempts) {
     if (!attempt.examination || !attempt.student) continue;
 
-    const key = `${attempt.examination._id}_${attempt.student._id}`;
+    const originalExaminationId =
+  category === "SCHOOL_STUDENTS" &&
+  attempt.examination.originalExamination
+    ? String(attempt.examination.originalExamination)
+    : String(attempt.examination._id);
+
+const key = `${originalExaminationId}_${attempt.student._id}`;
 
     if (!officialAttempts.has(key)) {
       officialAttempts.set(key, attempt);

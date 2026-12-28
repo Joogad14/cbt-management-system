@@ -34,6 +34,26 @@ const examinationAttemptSchema = new mongoose.Schema(
       index: true,
     },
 
+    remainingSeconds: {
+  type: Number,
+  default: null,
+  min: 0,
+},
+
+isPaused: {
+  type: Boolean,
+  default: false,
+},
+
+lastHeartbeatAt: {
+  type: Date,
+  default: null,
+},
+
+activeSessionId: {
+  type: String,
+  default: null,
+},
     startedAt: {
       type: Date,
       default: Date.now,

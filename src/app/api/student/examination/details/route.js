@@ -172,19 +172,20 @@ export async function GET(request) {
       ? String(student.currentClass._id)
       : null;
 
-    if (
-      !studentClassId ||
-      !eligibleClassIds.includes(studentClassId)
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Your current class is not eligible for this examination. Please contact your school administrator.",
-        },
-        { status: 403 }
-      );
-    }
+   if (
+  !studentClassId ||
+  !eligibleClassIds.includes(studentClassId)
+) {
+  return NextResponse.json(
+    {
+      success: false,
+      forceLogout: true,
+      message:
+        "Your current class is not eligible for this examination. Please contact your school administrator.",
+    },
+    { status: 403 }
+  );
+}
 
     // 10. Return student and examination information.
     return NextResponse.json({

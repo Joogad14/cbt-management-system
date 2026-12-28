@@ -7,6 +7,8 @@ import Student from "@/models/Student";
 import Examination from "@/models/Examination";
 import ExaminationAttempt from "@/models/ExaminationAttempt";
 
+const SESSION_TIMEOUT_MS = 45 * 1000;
+
 function jsonResponse(body, status = 200) {
   return NextResponse.json(body, { status });
 }
@@ -24,25 +26,6 @@ function getAnswerToken(request) {
   return authorization?.startsWith("Bearer ")
     ? authorization.substring(7)
     : null;
-}
-
-function getEndTime(attempt, examination) {
-  const durationEnd = new Date(
-    new Date(attempt.startedAt).getTime() +
-      Number(examination.durationMinutes) * 60 * 1000
-  );
-
-  if (examination.closingBehavior === "HARD_CLOSE") {
-    const availabilityEnd = new Date(
-      examination.availabilityEnd
-    );
-
-    return durationEnd < availabilityEnd
-      ? durationEnd
-      : availabilityEnd;
-  }
-
-  return durationEnd;
 }
 
 function isValidAnswer(answer) {
@@ -134,17 +117,20 @@ export async function PUT(request) {
 
     const questionNumber = Number(body.questionNumber);
     const answer = body.answer;
+    const sessionId = body.sessionId;
 
     if (
       !Number.isInteger(questionNumber) ||
       questionNumber < 1 ||
-      !isValidAnswer(answer)
+      !isValidAnswer(answer) ||
+      typeof sessionId !== "string" ||
+      !sessionId.trim()
     ) {
       return jsonResponse(
         {
           success: false,
           message:
-            "A valid question number and answer are required.",
+            "A valid question number, answer, and examination session are required.",
         },
         400
       );
@@ -171,7 +157,7 @@ export async function PUT(request) {
     const examination = await Examination.findById(
       decoded.examinationId
     ).select(
-      "status availabilityEnd durationMinutes closingBehavior questionCount subjectSections"
+      "status availabilityEnd durationMinutes closingBehavior questionCount subjectSections category"
     );
 
     if (!examination) {
@@ -188,7 +174,9 @@ export async function PUT(request) {
       _id: decoded.attemptId,
       examination: examination._id,
       student: student._id,
-    }).select("status startedAt");
+    }).select(
+      "status remainingSeconds isPaused lastHeartbeatAt activeSessionId"
+    );
 
     if (!attempt) {
       return jsonResponse(
@@ -225,12 +213,82 @@ export async function PUT(request) {
     }
 
     const now = new Date();
-    const endTime = getEndTime(attempt, examination);
+
+    if (now >= new Date(examination.availabilityEnd)) {
+      return jsonResponse(
+        {
+          success: false,
+          code: "ACCESS_WINDOW_CLOSED",
+          message:
+            "The examination access window has closed.",
+        },
+        403
+      );
+    }
+
+    // Confirm that this device still owns the active session.
+    if (
+      attempt.isPaused ||
+      !attempt.activeSessionId ||
+      attempt.activeSessionId !== sessionId
+    ) {
+      return jsonResponse(
+        {
+          success: false,
+          code: "SESSION_REPLACED",
+          message:
+            "Your examination session is no longer active. Please resume your examination.",
+        },
+        403
+      );
+    }
 
     if (
-      now >= new Date(examination.availabilityEnd) ||
-      now >= endTime
+      attempt.remainingSeconds === null ||
+      attempt.remainingSeconds === undefined ||
+      !attempt.lastHeartbeatAt
     ) {
+      return jsonResponse(
+        {
+          success: false,
+          code: "SESSION_EXPIRED",
+          message:
+            "Your examination timer could not be verified. Please resume your examination.",
+        },
+        403
+      );
+    }
+
+    const heartbeatAge =
+      now.getTime() -
+      new Date(attempt.lastHeartbeatAt).getTime();
+
+    if (
+      !Number.isFinite(heartbeatAge) ||
+      heartbeatAge < 0 ||
+      heartbeatAge >= SESSION_TIMEOUT_MS
+    ) {
+      return jsonResponse(
+        {
+          success: false,
+          code: "SESSION_EXPIRED",
+          message:
+            "Your examination session has expired. Please resume your examination.",
+        },
+        403
+      );
+    }
+
+    const elapsedSeconds = Math.floor(
+      heartbeatAge / 1000
+    );
+
+    const remainingSeconds = Math.max(
+      0,
+      Number(attempt.remainingSeconds) - elapsedSeconds
+    );
+
+    if (remainingSeconds <= 0) {
       return jsonResponse(
         {
           success: false,
@@ -272,9 +330,9 @@ export async function PUT(request) {
      * Replace the previous answer for this question number
      * and preserve answers to all other questions.
      *
-     * The native MongoDB collection method is used here
-     * to avoid Mongoose interpreting the array update as
-     * an unsupported update pipeline.
+     * The active session conditions are checked again inside
+     * the database update so a replaced or paused session
+     * cannot save an answer.
      *
      * $literal protects submitted answer values that may
      * contain strings beginning with "$".
@@ -287,6 +345,8 @@ export async function PUT(request) {
           examination: examination._id,
           student: student._id,
           status: "IN_PROGRESS",
+          isPaused: { $ne: true },
+          activeSessionId: sessionId,
         },
         [
           {
@@ -321,8 +381,9 @@ export async function PUT(request) {
       return jsonResponse(
         {
           success: false,
+          code: "SESSION_REPLACED",
           message:
-            "Your examination attempt is no longer active. Please check your examination status.",
+            "Your examination session is no longer active. Please resume your examination.",
         },
         403
       );
@@ -333,6 +394,7 @@ export async function PUT(request) {
       message: "Answer saved successfully.",
       questionNumber,
       savedAt: answerRecord.savedAt,
+      remainingSeconds,
     });
   } catch (error) {
     console.error("SAVE EXAMINATION ANSWER ERROR:", error);

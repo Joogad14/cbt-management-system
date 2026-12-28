@@ -475,18 +475,23 @@ export async function GET(request) {
 
     const endTime = getEndTime(attempt, examination);
 
-    if (now >= endTime) {
-      return jsonResponse(
-        {
-          success: false,
-          code: "TIME_EXPIRED",
-          message:
-            "Your examination time has expired. Please submit your examination.",
-          endTime,
-        },
-        403
-      );
-    }
+const hasSavedSessionTime =
+  attempt.remainingSeconds !== null &&
+  attempt.remainingSeconds !== undefined;
+
+if (
+  !hasSavedSessionTime &&
+  now >= endTime
+) {
+  return jsonResponse(
+    {
+      success: false,
+      code: "TIME_EXPIRED",
+      message: "The examination time has expired.",
+    },
+    403
+  );
+}
 
     // Generate the same paper on every request for this attempt.
     const selectedQuestions = selectQuestions(

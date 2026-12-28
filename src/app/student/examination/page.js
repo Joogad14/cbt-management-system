@@ -54,6 +54,23 @@ export default function StudentExaminationInstructions() {
 
     const data = await response.json();
 
+    if (data.forceLogout === true) {
+  showToast(data.message, "error");
+
+  localStorage.removeItem("studentToken");
+  localStorage.removeItem("student");
+  localStorage.removeItem("examination");
+  localStorage.removeItem("examAccessToken");
+  localStorage.removeItem("examAttempt");
+
+  setShowCodeModal(false);
+
+  setTimeout(() => {
+    window.location.replace("/student/login");
+  }, 1500);
+
+  return;
+}
     if (!response.ok || !data.success) {
       if (response.status === 401) {
         localStorage.removeItem("studentToken");
@@ -129,6 +146,30 @@ useEffect(() => {
 
       const data = await response.json();
 
+     // Force logout when the API explicitly requires it
+// or when a returning Common Entrance student is not authorized.
+const requiresLogout =
+  data.forceLogout === true ||
+  data.message ===
+    "You have previously participated in a Common Entrance examination. You must obtain authorization from the administrator for this examination before you can proceed.";
+
+if (requiresLogout) {
+  showToast(data.message, "error");
+
+  localStorage.removeItem("studentToken");
+  localStorage.removeItem("student");
+  localStorage.removeItem("examination");
+  localStorage.removeItem("examAccessToken");
+  localStorage.removeItem("examAttempt");
+
+  setShowCodeModal(false);
+
+  setTimeout(() => {
+    window.location.replace("/student/login");
+  }, 1500);
+
+  return;
+}
       if (!response.ok || !data.success) {
   const completedAttemptMessage =
     "You have already completed an attempt for this examination. A retake must be authorized by your administrator.";

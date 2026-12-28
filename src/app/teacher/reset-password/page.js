@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -46,7 +46,7 @@ const Requirement = ({ passed, children }) => {
   );
 };
 
-export default function ResetPasswordPage() {
+function ResetPasswordForm() {
 const searchParams = useSearchParams();
 const token = searchParams.get("token");
 const isActivation = searchParams.get("mode") === "activate";
@@ -593,5 +593,21 @@ const isActivation = searchParams.get("mode") === "activate";
 
       </div>
     </main>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-slate-100">
+          <div className="text-sm font-medium text-slate-600">
+            Loading password reset...
+          </div>
+        </main>
+      }
+    >
+      <ResetPasswordForm />
+    </Suspense>
   );
 }

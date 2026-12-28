@@ -11,6 +11,22 @@ import ExaminationCredential from "@/models/ExaminationCredential";
 import CommonEntranceCredential from "@/models/CommonEntranceCredential";
 import ClassModel from "@/models/Class";
 
+function getEligibleClassIds(examination) {
+  const ids = [
+    ...(examination.classes || []),
+    ...(examination.subjectSections || []).flatMap(
+      (section) => section.classes || []
+    ),
+  ];
+
+  return [
+    ...new Set(
+      ids
+        .filter(Boolean)
+        .map((item) => String(item._id || item))
+    ),
+  ];
+}
 
 export async function GET(request) {
   try {
@@ -131,20 +147,42 @@ export async function POST(request) {
     }
 
     // 3. Find the selected examination
-    const examination = await Examination.findOne({
-      _id: examinationId,
-      category: examinationCategory,
-    });
+const examination = await Examination.findOne({
+  _id: examinationId,
+  category: examinationCategory,
+});
 
-    if (!examination) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "The selected examination could not be found.",
-        },
-        { status: 404 }
-      );
-    }
+if (!examination) {
+  return NextResponse.json(
+    {
+      success: false,
+      message: "The selected examination could not be found.",
+    },
+    { status: 404 }
+  );
+}
+
+// 3A. Check student's class eligibility
+const eligibleClassIds = getEligibleClassIds(examination);
+
+const studentClassId = student.currentClass
+  ? String(student.currentClass._id)
+  : null;
+
+if (
+  !studentClassId ||
+  !eligibleClassIds.includes(studentClassId)
+) {
+  return NextResponse.json(
+    {
+      success: false,
+      code: "CLASS_NOT_ELIGIBLE",
+      message:
+        "Your current class is not eligible for this examination. Please contact your school administrator.",
+    },
+    { status: 403 }
+  );
+}
 
     // 4. Check examination status
     if (!["PUBLISHED", "IN_PROGRESS"].includes(examination.status)) {

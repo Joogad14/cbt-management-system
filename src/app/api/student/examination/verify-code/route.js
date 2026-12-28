@@ -9,6 +9,7 @@ import Student from "@/models/Student";
 import Examination from "@/models/Examination";
 import SecurityCode from "@/models/SecurityCode";
 import ExaminationAttempt from "@/models/ExaminationAttempt";
+import CommonEntranceAuthorization from "@/models/CommonEntranceAuthorization";
 
 const FINISHED_ATTEMPT_STATUSES = [
   "SUBMITTED",
@@ -193,18 +194,19 @@ export async function POST(request) {
       : null;
 
     if (
-      !studentClassId ||
-      !eligibleClassIds.includes(studentClassId)
-    ) {
-      return jsonResponse(
-        {
-          success: false,
-          message:
-            "You are not eligible for this examination based on your current class.",
-        },
-        403
-      );
-    }
+  !studentClassId ||
+  !eligibleClassIds.includes(studentClassId)
+) {
+  return jsonResponse(
+    {
+      success: false,
+      forceLogout: true,
+      message:
+        "Your current class is not eligible for this examination. Please contact your school administrator.",
+    },
+    403
+  );
+}
 
     const codeRecord = await SecurityCode.findOne({
       examination: examination._id,
@@ -287,16 +289,61 @@ if (
         );
       }
 
-      if (latestAttempt && !latestAttempt.retakeAuthorized) {
-        return jsonResponse(
-          {
-            success: false,
-            message:
-              "You have already completed an attempt for this examination. A retake must be authorized by your administrator.",
-          },
-          403
-        );
-      }
+      let hasPreviousCommonEntranceAttempt = false;
+
+     if (category === "COMMON_ENTRANCE") {
+  // Find all Common Entrance examinations.
+  const commonEntranceExaminationIds =
+    await Examination.distinct("_id", {
+      category: "COMMON_ENTRANCE",
+    });
+
+  // Check whether this student has completed any Common Entrance examination.
+  const previousCommonEntranceAttempt =
+    await ExaminationAttempt.findOne({
+      examination: { $in: commonEntranceExaminationIds },
+      student: student._id,
+      status: { $in: FINISHED_ATTEMPT_STATUSES },
+    })
+      .select("_id")
+      .lean();
+
+  // Returning students need authorization for this specific examination.
+  if (previousCommonEntranceAttempt) {
+    hasPreviousCommonEntranceAttempt = true;
+    const authorization =
+      await CommonEntranceAuthorization.findOne({
+        examination: examination._id,
+        candidate: student._id,
+        isActive: true,
+      })
+        .select("_id")
+        .lean();
+
+    if (!authorization) {
+      return jsonResponse(
+        {
+          success: false,
+          forceLogout: true,
+          message:
+            "You have previously participated in a Common Entrance examination. You must obtain authorization from the administrator for this examination before you can proceed.",
+        },
+        403
+      );
+    }
+  }
+} else if (latestAttempt && !latestAttempt.retakeAuthorized) {
+  // Preserve the existing School Students retake authorization check.
+  return jsonResponse(
+    {
+      success: false,
+      message:
+        "You have already completed an attempt for this examination. A retake must be authorized by your administrator.",
+    },
+    403
+  );
+}
+
 const nextAttemptNumber = latestAttempt
   ? latestAttempt.attemptNumber + 1
   : 1;
@@ -311,6 +358,42 @@ try {
     totalPossibleMarks: examination.totalPossibleMarks || 0,
     previousAttempt: latestAttempt?._id || null,
   });
+
+  // Consume Common Entrance authorization after successfully creating the attempt.
+if (
+  category === "COMMON_ENTRANCE" &&
+  hasPreviousCommonEntranceAttempt
+) {
+  const authorizationUsed =
+    await CommonEntranceAuthorization.updateOne(
+      {
+        examination: examination._id,
+        candidate: student._id,
+        isActive: true,
+      },
+      {
+        $set: {
+          isActive: false,
+        },
+      }
+    );
+
+  if (authorizationUsed.modifiedCount !== 1) {
+    await ExaminationAttempt.deleteOne({
+      _id: attempt._id,
+      status: "IN_PROGRESS",
+    });
+
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "Your Common Entrance authorization could not be confirmed. Please contact your administrator.",
+      },
+      409
+    );
+  }
+}
 
   // Consume the administrator's retake authorization.
   if (latestAttempt?.retakeAuthorized) {

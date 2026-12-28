@@ -96,76 +96,105 @@ export default function StudentLoginPage() {
   return () => controller.abort();
 }, [studentType, showToast]);
 
+const handleSubmit = async (event) => {
+  event.preventDefault();
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  if (!studentType) {
+    showToast("Please select your student type.", "warning");
+    return;
+  }
 
-    if (!studentType) {
-      showToast("Please select your student type.", "warning");
-      return;
-    }
+  if (!studentId.trim()) {
+    showToast("Please enter your Student ID.", "warning");
+    return;
+  }
 
-    if (!studentId.trim()) {
-      showToast("Please enter your Student ID.", "warning");
-      return;
-    }
-
-    if (!examinationId) {
+  if (!examinationId) {
     showToast("Please select an examination.", "warning");
     return;
   }
 
-    if (!password.trim()) {
-      showToast("Please enter your examination password.", "warning");
-      return;
-    }
+  if (!password.trim()) {
+    showToast("Please enter your examination password.", "warning");
+    return;
+  }
 
-    setLoading(true);
+  setLoading(true);
 
-    try {
-      const response = await fetch("/api/auth/student/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-       body: JSON.stringify({
+  console.log("========== STUDENT LOGIN START ==========");
+  console.log("Student type:", studentType);
+  console.log("Student ID:", studentId.trim());
+  console.log("Examination ID:", examinationId);
+
+  try {
+    const response = await fetch("/api/auth/student/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
         studentType,
         studentId: studentId.trim(),
         password: password.trim(),
         examinationId,
       }),
-      });
+    });
 
-      const data = await response.json();
+    console.log("Login HTTP status:", response.status);
 
-      if (!response.ok) {
-        showToast(
-          data.message || "Invalid Student ID or examination password.",
-          "error"
-        );
-        return;
-      }
+    const data = await response.json();
 
-     localStorage.setItem("studentToken", data.token);
-      localStorage.setItem("student", JSON.stringify(data.student));
-      localStorage.setItem("examination", JSON.stringify(data.examination));
+    console.log("Login response:", {
+      success: data.success,
+      message: data.message,
+      student: data.student
+        ? {
+            id: data.student._id,
+            studentId: data.student.studentId,
+            fullName: data.student.fullName,
+          }
+        : null,
+      examination: data.examination
+        ? {
+            id: data.examination._id,
+            title: data.examination.title,
+            status: data.examination.status,
+          }
+        : null,
+      hasToken: Boolean(data.token),
+    });
 
-      localStorage.removeItem("examAccessToken");
-      localStorage.removeItem("examAttempt");
-
-      showToast(`Welcome, ${data.student.fullName}.`, "success");
-      router.push("/student/examination");
-    } catch (error) {
-      console.error("Student login error:", error);
-
+    if (!response.ok) {
       showToast(
-        "Unable to connect to the server. Please check your connection and try again.",
+        data.message || "Invalid Student ID or examination password.",
         "error"
       );
-    } finally {
-      setLoading(false);
+      return;
     }
-  };
+
+    localStorage.setItem("studentToken", data.token);
+    localStorage.setItem("student", JSON.stringify(data.student));
+    localStorage.setItem("examination", JSON.stringify(data.examination));
+
+    localStorage.removeItem("examAccessToken");
+    localStorage.removeItem("examAttempt");
+
+    console.log("Login successful. Redirecting to /student/examination");
+
+    showToast(`Welcome, ${data.student.fullName}.`, "success");
+    router.push("/student/examination");
+  } catch (error) {
+    console.error("Student login error:", error);
+
+    showToast(
+      "Unable to connect to the server. Please check your connection and try again.",
+      "error"
+    );
+  } finally {
+    setLoading(false);
+    console.log("========== STUDENT LOGIN END ==========");
+  }
+};
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-white">

@@ -13,6 +13,8 @@ import transporter from "@/lib/mailer";
 import "@/models/Subject";
 import "@/models/Class";
 
+const SESSION_TIMEOUT_MS = 45 * 1000;
+
 // --------------------------------------------------
 // RESPONSE HELPERS
 // --------------------------------------------------
@@ -59,29 +61,7 @@ function escapeHtml(value) {
   );
 }
 
-// --------------------------------------------------
-// EXAMINATION END TIME
-// --------------------------------------------------
 
-function getEndTime(attempt, examination) {
-  const startedAt = new Date(attempt.startedAt).getTime();
-
-  const durationMinutes =
-    Number(examination.durationMinutes) || 0;
-
-  const durationEnd =
-    startedAt + durationMinutes * 60 * 1000;
-
-  if (examination.closingBehavior === "HARD_CLOSE") {
-    const availabilityEnd = examination.availabilityEnd
-      ? new Date(examination.availabilityEnd).getTime()
-      : durationEnd;
-
-    return Math.min(durationEnd, availabilityEnd);
-  }
-
-  return durationEnd;
-}
 
 // --------------------------------------------------
 // DETERMINISTIC RANDOM GENERATOR
@@ -541,41 +521,42 @@ function markQuestion(question, studentAnswer) {
     };
   }
 
-  // FILL IN THE GAP AND SHORT ANSWER
-  if (
-    questionType === "FILL_GAP" ||
-    questionType === "SHORT_ANSWER"
-  ) {
-    const acceptedAnswers =
-      Array.isArray(question.acceptedAnswers) &&
-      question.acceptedAnswers.length > 0
-        ? question.acceptedAnswers
-        : [question.correctAnswer];
+ // FILL IN THE GAP AND SHORT ANSWER
+if (
+  questionType === "FILL_GAP" ||
+  questionType === "SHORT_ANSWER"
+) {
+  // Check both the primary correct answer and all accepted answers.
+  const validAnswers = [
+    question.correctAnswer,
+    ...(Array.isArray(question.acceptedAnswers)
+      ? question.acceptedAnswers
+      : []),
+  ].filter(
+    (answer) =>
+      answer !== undefined &&
+      answer !== null &&
+      String(answer).trim() !== ""
+  );
 
-    const isCorrect = acceptedAnswers.some((answer) => {
-      if (answer === undefined || answer === null) {
-        return false;
-      }
+  const normalizedStudentAnswer = normalizeText(
+    studentAnswer,
+    question.caseSensitive
+  );
 
-      return (
-        normalizeText(
-          studentAnswer,
-          question.caseSensitive
-        ) ===
-        normalizeText(
-          answer,
-          question.caseSensitive
-        )
-      );
-    });
+  const isCorrect = validAnswers.some(
+    (answer) =>
+      normalizedStudentAnswer ===
+      normalizeText(answer, question.caseSensitive)
+  );
 
-    return {
-      correct: isCorrect,
-      marksAwarded: isCorrect ? marks : 0,
-      manualReview: false,
-      objective: true,
-    };
-  }
+  return {
+    correct: isCorrect,
+    marksAwarded: isCorrect ? marks : 0,
+    manualReview: false,
+    objective: true,
+  };
+}
 
   // OTHER UNSUPPORTED QUESTION TYPES
   return {
@@ -1080,6 +1061,22 @@ export async function POST(request) {
       );
     }
 
+    const body = await request.json();
+const sessionId = body.sessionId;
+
+if (
+  typeof sessionId !== "string" ||
+  !sessionId.trim()
+) {
+  return jsonResponse(
+    {
+      success: false,
+      message: "Your active examination session is missing.",
+    },
+    400
+  );
+}
+
     await connectDB();
 
     // VERIFY STUDENT
@@ -1157,18 +1154,111 @@ export async function POST(request) {
       );
     }
 
-    // CALCULATE DEADLINE
-    const endTime = getEndTime(attempt, examination);
+   // --------------------------------------------------
+// VERIFY ACTIVE EXAMINATION SESSION AND TIMER
+// --------------------------------------------------
 
-    if (!Number.isFinite(endTime)) {
-      return jsonResponse(
-        {
-          success: false,
-          message: "The examination deadline could not be determined.",
-        },
-        400
-      );
-    }
+const now = new Date();
+
+if (
+  attempt.isPaused ||
+  !attempt.activeSessionId ||
+  attempt.activeSessionId !== sessionId
+) {
+  return jsonResponse(
+    {
+      success: false,
+      code: "SESSION_REPLACED",
+      message:
+        "Your examination session is no longer active. Please resume your examination.",
+    },
+    403
+  );
+}
+
+if (
+  attempt.remainingSeconds === null ||
+  attempt.remainingSeconds === undefined ||
+  !Number.isFinite(Number(attempt.remainingSeconds)) ||
+  !attempt.lastHeartbeatAt
+) {
+  return jsonResponse(
+    {
+      success: false,
+      code: "SESSION_EXPIRED",
+      message:
+        "Your examination timer could not be verified.",
+    },
+    403
+  );
+}
+
+const heartbeatAge =
+  now.getTime() -
+  new Date(attempt.lastHeartbeatAt).getTime();
+
+if (
+  !Number.isFinite(heartbeatAge) ||
+  heartbeatAge < 0 ||
+  heartbeatAge >= SESSION_TIMEOUT_MS
+) {
+  return jsonResponse(
+    {
+      success: false,
+      code: "SESSION_EXPIRED",
+      message:
+        "Your examination session has expired. Please resume your examination.",
+    },
+    403
+  );
+}
+
+// The server calculates the actual deadline from the
+// last heartbeat and the remaining time saved at that point.
+const sessionDeadline =
+  new Date(attempt.lastHeartbeatAt).getTime() +
+  Number(attempt.remainingSeconds) * 1000;
+
+if (!Number.isFinite(sessionDeadline)) {
+  return jsonResponse(
+    {
+      success: false,
+      message:
+        "The examination deadline could not be determined.",
+    },
+    400
+  );
+}
+
+// HARD_CLOSE examinations cannot continue beyond the
+// examination access-window closing time.
+const endTime =
+  examination.closingBehavior === "HARD_CLOSE" &&
+  examination.availabilityEnd
+    ? Math.min(
+        sessionDeadline,
+        new Date(examination.availabilityEnd).getTime()
+      )
+    : sessionDeadline;
+
+if (!Number.isFinite(endTime)) {
+  return jsonResponse(
+    {
+      success: false,
+      message:
+        "The examination deadline could not be determined.",
+    },
+    400
+  );
+}
+
+// Do not reject an automatic submission merely because
+// the countdown has reached zero. The active session and
+// heartbeat have already been verified above.
+const effectiveSubmittedAt =
+  now.getTime() > endTime
+    ? new Date(endTime)
+    : now;
 
     // RECONSTRUCT THE EXACT PAPER
     const selectedQuestions = selectQuestions(
@@ -1195,6 +1285,13 @@ export async function POST(request) {
         item.answer
       );
     }
+
+    console.log("SUBMISSION ANSWER DEBUG:", {
+  category: examination.category,
+  savedAnswers: [...savedAnswers.entries()],
+  totalSavedAnswers: savedAnswers.size,
+  totalAttemptAnswers: attempt.answers?.length || 0,
+});
 
     // --------------------------------------------------
     // MARK THE EXAMINATION
@@ -1345,12 +1442,7 @@ reviewSnapshot.push({
           )
         : 0;
 
-    const submittedAt = new Date();
-
-    const effectiveSubmittedAt =
-      submittedAt.getTime() > endTime
-        ? new Date(endTime)
-        : submittedAt;
+    
 
     // --------------------------------------------------
     // SAVE SUBMISSION ATOMICALLY
@@ -1363,15 +1455,18 @@ reviewSnapshot.push({
           examination: examination._id,
           student: student._id,
           status: "IN_PROGRESS",
+          isPaused: { $ne: true },
+          activeSessionId: sessionId,
         },
         {
           $set: {
   status: "SUBMITTED",
   submittedAt: effectiveSubmittedAt,
-
+  remainingSeconds: 0,
+  isPaused: true,
+  activeSessionId: null,
   score: totalScore,
   totalPossibleMarks,
-
   percentage,
 
   // Save the complete examination review.

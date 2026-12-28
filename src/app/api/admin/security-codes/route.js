@@ -10,6 +10,7 @@ import ClassModel from "@/models/Class";
 import Student from "@/models/Student";
 import ExaminationCredential from "@/models/ExaminationCredential";
 import ExaminationAttempt from "@/models/ExaminationAttempt";
+import CommonEntranceAuthorization from "@/models/CommonEntranceAuthorization";
 import {
   encryptCredential,
   decryptCredential,
@@ -175,6 +176,17 @@ async function findMatchingSchoolExaminations(examination) {
   return matching.map((item) => item._id);
 }
 
+async function findRelevantSchoolExaminations(examination) {
+  // A retake examination must only use attempts made
+  // within that specific retake examination.
+  if (examination.isRetakeExamination === true) {
+    return [examination._id];
+  }
+
+  // Regular examinations retain the existing matching rule.
+  return findMatchingSchoolExaminations(examination);
+}
+
 async function getLatestAttempts(examinationIds, studentIds) {
   if (!examinationIds.length || !studentIds.length) {
     return new Map();
@@ -187,13 +199,14 @@ async function getLatestAttempts(examinationIds, studentIds) {
     .select(
       "_id examination student attemptNumber status submittedAt score percentage retakeAuthorized retakeAuthorizedAt retakeAuthorizedBy retakeReason"
     )
-    .sort({ attemptNumber: -1, createdAt: -1 })
+    .sort({ createdAt: -1, _id: -1 })
     .lean();
 
   const latestByStudent = new Map();
 
   for (const attempt of attempts) {
     const key = String(attempt.student);
+
     if (!latestByStudent.has(key)) {
       latestByStudent.set(key, attempt);
     }
@@ -355,32 +368,201 @@ const classNameMap = new Map(
       ])
     );
 
-    let latestAttempts = new Map();
+   
+let latestAttempts = new Map();
+let originalAttempts = new Map();
+let retakeAttempts = new Map();
+let currentExamAttempts = new Map();
 
-    if (category === "SCHOOL_STUDENTS") {
-      const matchingExaminationIds =
-        await findMatchingSchoolExaminations(examination);
+let previousCommonEntranceStudentIds = new Set();
+let authorizedCommonEntranceStudentIds = new Set();
+let commonEntranceAuthorizationMap = new Map();
 
-      latestAttempts = await getLatestAttempts(
-        matchingExaminationIds,
-        students.map((student) => student._id)
-      );
-    } else {
-      // Common Entrance checks attempts for this exact schedule only.
-      latestAttempts = await getLatestAttempts(
-        [examination._id],
-        students.map((student) => student._id)
-      );
-    }
+const studentIds = students.map((student) => student._id);
 
+if (category === "SCHOOL_STUDENTS") {
+  if (examination.isRetakeExamination === true) {
+    // Get attempts made specifically in this retake examination.
+    retakeAttempts = await getLatestAttempts(
+      [examination._id],
+      studentIds
+    );
+
+   // Get attempts made in the original and related examinations.
+const originalExaminationIds = [];
+
+if (examination.originalExamination) {
+  originalExaminationIds.push(
+    examination.originalExamination
+  );
+}
+
+const subjectId = getExaminationSubjectId(examination);
+const session = examination.examinationSession;
+
+if (subjectId && session) {
+  const matchingOriginalExaminations = await Examination.find({
+    category: "SCHOOL_STUDENTS",
+    subject: subjectId,
+    examinationSession: session,
+    isRetakeExamination: { $ne: true },
+  })
+    .select("_id")
+    .lean();
+
+  originalExaminationIds.push(
+    ...matchingOriginalExaminations.map((item) => item._id)
+  );
+}
+
+// Include all retake schedules linked to this original examination.
+if (examination.originalExamination) {
+  const linkedRetakeExaminations = await Examination.find({
+    category: "SCHOOL_STUDENTS",
+    isRetakeExamination: true,
+    originalExamination: examination.originalExamination,
+  })
+    .select("_id")
+    .lean();
+
+  originalExaminationIds.push(
+    ...linkedRetakeExaminations.map((item) => item._id)
+  );
+}
+
+const uniqueOriginalExaminationIds = [
+  ...new Map(
+    originalExaminationIds.map((id) => [String(id), id])
+  ).values(),
+];
+
+originalAttempts = await getLatestAttempts(
+  uniqueOriginalExaminationIds,
+  studentIds
+);
+    // The original attempt is used for previous-attempt
+    // information and student identification.
+    latestAttempts = originalAttempts;
+  } else {
+    // Preserve the existing behaviour for regular examinations.
+    latestAttempts = await getLatestAttempts(
+      await findRelevantSchoolExaminations(examination),
+      studentIds
+    );
+  }
+} else {
+  // Retrieve each student's latest history across all Common Entrance examinations.
+  const commonEntranceExaminations = await Examination.find({
+    category: "COMMON_ENTRANCE",
+  })
+    .select("_id")
+    .lean();
+
+  latestAttempts = await getLatestAttempts(
+    commonEntranceExaminations.map((item) => item._id),
+    studentIds
+  );
+
+  // Keep the selected examination's attempts separate for authorization.
+  currentExamAttempts = await getLatestAttempts(
+    [examination._id],
+    studentIds
+  );
+  // Identify students who have completed any Common Entrance examination.
+const previousCommonEntranceStudentIdsResult =
+  await ExaminationAttempt.distinct("student", {
+    examination: {
+      $in: commonEntranceExaminations.map((item) => item._id),
+    },
+    student: { $in: studentIds },
+    status: { $in: FINISHED_ATTEMPT_STATUSES },
+  });
+
+previousCommonEntranceStudentIds = new Set(
+  previousCommonEntranceStudentIdsResult.map((id) => String(id))
+);
+
+// Identify students authorized specifically for this examination.
+const currentExamAuthorizations =
+  await CommonEntranceAuthorization.find({
+    examination: examination._id,
+    candidate: { $in: studentIds },
+  })
+    .select("candidate authorizedAt isActive")
+    .lean();
+
+commonEntranceAuthorizationMap = new Map(
+  currentExamAuthorizations.map((item) => [
+    String(item.candidate),
+    item,
+  ])
+);
+
+authorizedCommonEntranceStudentIds = new Set(
+  currentExamAuthorizations
+    .filter((item) => item.isActive === true)
+    .map((item) => String(item.candidate))
+);
+}
     return jsonResponse({
       success: true,
       students: students.map((student) => {
         const credential = credentialMap.get(String(student._id));
         const attempt = latestAttempts.get(String(student._id));
 
+        const retakeAttempt = retakeAttempts.get(String(student._id));
+        const currentExamAttempt =
+          category === "COMMON_ENTRANCE"
+            ? currentExamAttempts.get(String(student._id))
+            : attempt;
+
+       const attemptSubmittedAt = currentExamAttempt?.submittedAt
+      ? new Date(currentExamAttempt.submittedAt).getTime()
+      : NaN;
+
+const scheduleStart = examination.availabilityStart
+  ? new Date(examination.availabilityStart).getTime()
+  : NaN;
+
+const scheduleEnd = examination.availabilityEnd
+  ? new Date(examination.availabilityEnd).getTime()
+  : NaN;
+
+const commonEntranceAuthorization =
+  category === "COMMON_ENTRANCE"
+    ? commonEntranceAuthorizationMap.get(String(student._id))
+    : null;
+
+const authorizationGrantedAt =
+  commonEntranceAuthorization?.authorizedAt
+    ? new Date(commonEntranceAuthorization.authorizedAt).getTime()
+    : NaN;
+
+const hasCompletedAttemptInCurrentExamWindow =
+  category === "COMMON_ENTRANCE" &&
+  Boolean(currentExamAttempt) &&
+  FINISHED_ATTEMPT_STATUSES.includes(
+    String(currentExamAttempt.status || "").toUpperCase()
+  ) &&
+  commonEntranceAuthorization?.isActive === false &&
+  Number.isFinite(authorizationGrantedAt) &&
+  Number.isFinite(attemptSubmittedAt) &&
+  Number.isFinite(scheduleStart) &&
+  Number.isFinite(scheduleEnd) &&
+  attemptSubmittedAt > authorizationGrantedAt &&
+  attemptSubmittedAt >= scheduleStart &&
+  attemptSubmittedAt < scheduleEnd;
+
+const authorizationAttempt =
+  examination.isRetakeExamination === true
+    ? retakeAttempt
+    : category === "COMMON_ENTRANCE"
+      ? currentExamAttempt
+      : attempt;
+
         return {
           _id: String(student._id),
+          isRetakeExamination: examination.isRetakeExamination === true,
           studentId: student.studentId,
           fullName: student.fullName,
           currentClass: student.currentClass
@@ -405,13 +587,34 @@ const classNameMap = new Map(
         category === "SCHOOL_STUDENTS"
             ? credential?.lastRetakeAuthorizedAt || null
             : null,
+            hasCompletedAttemptInCurrentExamWindow,
+            hasPreviousCommonEntranceAttempt:
+            category === "COMMON_ENTRANCE" &&
+            previousCommonEntranceStudentIds.has(String(student._id)),
+
+          isAuthorizedForCurrentExamination:
+            category === "COMMON_ENTRANCE" &&
+            authorizedCommonEntranceStudentIds.has(String(student._id)),
+          // Original examination history.
           hasPreviousAttempt: Boolean(attempt),
           previousAttemptId: attempt ? String(attempt._id) : null,
           previousAttemptNumber: attempt?.attemptNumber ?? null,
           previousAttemptStatus: attempt?.status ?? null,
           previousScore: attempt?.score ?? null,
           previousPercentage: attempt?.percentage ?? null,
-          retakeAuthorized: Boolean(attempt?.retakeAuthorized),
+
+          // Retake examination history.
+          hasRetakeAttempt: Boolean(retakeAttempt),
+          retakeAttemptId: retakeAttempt
+            ? String(retakeAttempt._id)
+            : null,
+          retakeAttemptNumber: retakeAttempt?.attemptNumber ?? null,
+          retakeAttemptStatus: retakeAttempt?.status ?? null,
+          retakeScore: retakeAttempt?.score ?? null,
+          retakePercentage: retakeAttempt?.percentage ?? null,
+
+          // Authorization must always follow the relevant attempt.
+          retakeAuthorized: Boolean(authorizationAttempt?.retakeAuthorized),
         };
       }),
     });
@@ -740,11 +943,8 @@ export async function POST(request) {
       });
     }
 
-    
+
 if (action === "generateStudentPasswords") {
-  // Individual examination passwords are only for School Students.
-  // Common Entrance students use their existing account password
-  // together with the shared examination security code.
   if (category !== "SCHOOL_STUDENTS") {
     return jsonResponse(
       {
@@ -767,327 +967,724 @@ if (action === "generateStudentPasswords") {
     );
   }
 
+  if (
+    studentIds !== undefined &&
+    (!Array.isArray(studentIds) ||
+      studentIds.length === 0 ||
+      studentIds.length > MAX_SELECTED_STUDENTS ||
+      studentIds.some((id) => !mongoose.isValidObjectId(id)))
+  ) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "studentIds must be a non-empty list of valid student IDs, with no more than 500 students.",
+      },
+      400
+    );
+  }
+
+  const eligibleStudents = await findEligibleStudents(
+    examination,
+    category
+  );
+
+  const eligibleMap = new Map(
+    eligibleStudents.map((student) => [
+      String(student._id),
+      student,
+    ])
+  );
+
+  const selectedStudents =
+    studentIds === undefined
+      ? eligibleStudents
+      : studentIds
+          .map((id) => eligibleMap.get(String(id)))
+          .filter(Boolean);
+
+  if (
+    studentIds !== undefined &&
+    selectedStudents.length !==
+      new Set(studentIds.map(String)).size
+  ) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "One or more selected students are not eligible for this examination.",
+      },
+      400
+    );
+  }
+
+  if (!selectedStudents.length) {
+    return jsonResponse(
+      {
+        success: false,
+        message: "No eligible students were found.",
+      },
+      404
+    );
+  }
+
+  // Find all matching School Students examinations so that
+  // previous attempts can be identified.
+  const matchingExaminationIds =
+    await findRelevantSchoolExaminations(examination);
+
+  const credentials = [];
+  let skippedCount = 0;
+  let authorizedCount = 0;
+
+  for (const student of selectedStudents) {
+    const latestAttempt = await ExaminationAttempt.findOne({
+      examination: { $in: matchingExaminationIds },
+      student: student._id,
+    }).sort({ createdAt: -1, _id: -1 });
+
+    // Check whether this student already has a credential
+    // for the current examination.
+    const existing = await ExaminationCredential.findOne({
+      examination: examination._id,
+      student: student._id,
+      category,
+    }).select("_id isActive");
+
+    let isRetake = false;
+
+    if (latestAttempt) {
+      // An unfinished attempt must never receive another password.
       if (
-        studentIds !== undefined &&
-        (!Array.isArray(studentIds) ||
-          studentIds.length === 0 ||
-          studentIds.length > MAX_SELECTED_STUDENTS ||
-          studentIds.some((id) => !mongoose.isValidObjectId(id)))
+        !FINISHED_ATTEMPT_STATUSES.includes(
+          latestAttempt.status
+        )
       ) {
-        return jsonResponse(
+        skippedCount += 1;
+        continue;
+      }
+
+      // Do not authorize the same completed attempt twice.
+      if (latestAttempt.retakeAuthorized === true) {
+        skippedCount += 1;
+        continue;
+      }
+
+      isRetake = true;
+    } else if (existing?.isActive) {
+      // First-time student who already has an active password.
+      skippedCount += 1;
+      continue;
+    }
+
+    const password = generateStudentPassword();
+    const passwordHash = await bcrypt.hash(password, 12);
+    const passwordEncrypted = encryptCredential(password);
+    const now = new Date();
+
+    // For a completed attempt, record the authorization first.
+    // This prevents issuing a retake password without recording
+    // the authorization against the previous attempt.
+    if (isRetake) {
+      const authorizationResult =
+        await ExaminationAttempt.updateOne(
           {
-            success: false,
-            message:
-              "studentIds must be a non-empty list of valid student IDs, with no more than 500 students.",
+            _id: latestAttempt._id,
+            retakeAuthorized: { $ne: true },
+            status: { $in: FINISHED_ATTEMPT_STATUSES },
           },
-          400
-        );
-      }
-
-      const eligibleStudents = await findEligibleStudents(examination, category);
-      const eligibleMap = new Map(
-        eligibleStudents.map((student) => [String(student._id), student])
-      );
-
-      const selectedStudents = studentIds === undefined
-        ? eligibleStudents
-        : studentIds
-            .map((id) => eligibleMap.get(String(id)))
-            .filter(Boolean);
-
-      if (studentIds !== undefined && selectedStudents.length !== new Set(studentIds.map(String)).size) {
-        return jsonResponse(
           {
-            success: false,
-            message:
-              "One or more selected students are not eligible for this examination.",
-          },
-          400
-        );
-      }
-
-      if (!selectedStudents.length) {
-        return jsonResponse(
-          { success: false, message: "No eligible students were found." },
-          404
-        );
-      }
-
-      const credentials = [];
-      let skippedCount = 0;
-
-      for (const student of selectedStudents) {
-        const existing = await ExaminationCredential.findOne({
-          examination: examination._id,
-          student: student._id,
-        }).select("_id isActive");
-
-        if (existing?.isActive) {
-          skippedCount += 1;
-          continue;
-        }
-
-        const password = generateStudentPassword();
-        const passwordHash = await bcrypt.hash(password, 12);
-        const passwordEncrypted = encryptCredential(password);
-
-        try {
-          if (existing) {
-            const result = await ExaminationCredential.updateOne(
-              { _id: existing._id, isActive: false },
-              {
-             $set: {
-              category,
-              passwordHash,
-              passwordEncrypted,
-              generatedBy: adminId,
-              generatedAt: new Date(),
-              isActive: true,
+            $set: {
+              retakeAuthorized: true,
+              retakeAuthorizedAt: now,
+              retakeAuthorizedBy: adminId,
+              retakeReason:
+                "Retake authorized during examination password generation.",
             },
-              },
-              { runValidators: true }
-            );
+          },
+          { runValidators: true }
+        );
 
-            if (result.modifiedCount !== 1) {
-              skippedCount += 1;
-              continue;
-            }
-          } else {
-           await ExaminationCredential.create({
-            examination: examination._id,
-            student: student._id,
+      if (authorizationResult.modifiedCount !== 1) {
+        skippedCount += 1;
+        continue;
+      }
+    }
+
+    try {
+      if (existing) {
+        const updateData = {
+          $set: {
             category,
             passwordHash,
             passwordEncrypted,
             generatedBy: adminId,
-            generatedAt: new Date(),
+            generatedAt: now,
             isActive: true,
-          });
-          }
-        } catch (error) {
-          if (error?.code === 11000) {
-            skippedCount += 1;
-            continue;
-          }
+          },
+        };
 
-          throw error;
+        if (isRetake) {
+          updateData.$set.lastRetakeAuthorizedAt = now;
+          updateData.$set.lastRetakeAuthorizedBy = adminId;
+          updateData.$inc = { retakeCount: 1 };
         }
 
-        credentials.push({
-          studentDatabaseId: String(student._id),
-          studentId: student.studentId,
-          fullName: student.fullName,
-          examinationPassword: password,
+        const result = await ExaminationCredential.updateOne(
+          { _id: existing._id },
+          updateData,
+          { runValidators: true }
+        );
+
+        if (result.modifiedCount !== 1) {
+          throw new Error(
+            "Unable to update the student's examination credential."
+          );
+        }
+      } else {
+        await ExaminationCredential.create({
+          examination: examination._id,
+          student: student._id,
+          category,
+          passwordHash,
+          passwordEncrypted,
+          generatedBy: adminId,
+          generatedAt: now,
+          isActive: true,
+          ...(isRetake
+            ? {
+                retakeCount: 1,
+                lastRetakeAuthorizedAt: now,
+                lastRetakeAuthorizedBy: adminId,
+              }
+            : {}),
         });
       }
-
-      return jsonResponse({
-        success: true,
-        message:
-          credentials.length > 0
-            ? "New examination passwords generated. Save or securely distribute them securely. Authorized administrators can recover these passwords later."
-            : "No new passwords were needed for the selected students.",
-        generatedCount: credentials.length,
-        skippedCount,
-        credentials,
-      });
-    }
-
-    if (action === "authorizeRetake") {
-      if (
-        typeof studentId !== "string" ||
-        !mongoose.isValidObjectId(studentId)
-      ) {
-        return jsonResponse(
-          { success: false, message: "A valid student ID is required." },
-          400
-        );
-      }
-
-      const cleanReason = typeof reason === "string" ? reason.trim() : "";
-
-      if (cleanReason.length < 5 || cleanReason.length > 500) {
-        return jsonResponse(
+    } catch (error) {
+      // If credential creation/update fails, undo the authorization
+      // so the attempt is not left authorized without a new password.
+      if (isRetake) {
+        await ExaminationAttempt.updateOne(
           {
-            success: false,
-            message: "Provide a retake reason between 5 and 500 characters.",
-          },
-          400
-        );
-      }
-
-      if (confirmed !== true) {
-        return jsonResponse(
-          {
-            success: false,
-            message: "Explicit administrator confirmation is required to authorize a retake.",
-          },
-          400
-        );
-      }
-
-      if (!isWithinAccessWindow(examination)) {
-        return jsonResponse(
-          {
-            success: false,
-            message:
-              "Retakes can only be authorized while the examination is published or ongoing and its access window is open.",
-          },
-          409
-        );
-      }
-
-      const eligibleStudents = await findEligibleStudents(examination, category);
-      const student = eligibleStudents.find(
-        (item) => String(item._id) === studentId
-      );
-
-      if (!student) {
-        return jsonResponse(
-          {
-            success: false,
-            message: "The student is not eligible for this examination.",
-          },
-          404
-        );
-      }
-
-      let matchingExaminationIds = [examination._id];
-
-      if (category === "SCHOOL_STUDENTS") {
-        matchingExaminationIds =
-          await findMatchingSchoolExaminations(examination);
-      }
-
-      const latestAttempt = await ExaminationAttempt.findOne({
-        examination: { $in: matchingExaminationIds },
-        student: student._id,
-      }).sort({ attemptNumber: -1, createdAt: -1 });
-
-      if (!latestAttempt) {
-        return jsonResponse(
-          {
-            success: false,
-            message:
-              "No previous attempt exists for the matching examination. This student does not need retake authorization.",
-          },
-          409
-        );
-      }
-
-      if (!FINISHED_ATTEMPT_STATUSES.includes(latestAttempt.status)) {
-        return jsonResponse(
-          {
-            success: false,
-            message:
-              "The student's latest attempt is not finished, so a retake cannot be authorized yet.",
-          },
-          409
-        );
-      }
-
-      if (latestAttempt.retakeAuthorized) {
-        return jsonResponse(
-          {
-            success: false,
-            message: "This attempt already has a retake authorization.",
-          },
-          409
-        );
-      }
-
-      let newPassword = null;
-      let credentialUpdated = false;
-
-      if (category === "SCHOOL_STUDENTS") {
-        const password = generateStudentPassword();
-        const passwordHash = await bcrypt.hash(password, 12);
-        const passwordEncrypted = encryptCredential(password);
-
-        const credential = await ExaminationCredential.findOneAndUpdate(
-          {
-            examination: examination._id,
-            student: student._id,
-            category,
-            isActive: true,
+            _id: latestAttempt._id,
+            retakeAuthorized: true,
+            retakeAuthorizedBy: adminId,
+            retakeAuthorizedAt: now,
           },
           {
             $set: {
-              passwordHash,
-              passwordEncrypted,
-              generatedBy: adminId,
-              generatedAt: new Date(),
-              lastRetakeAuthorizedAt: new Date(),
-              lastRetakeAuthorizedBy: adminId,
+              retakeAuthorized: false,
             },
-            $inc: { retakeCount: 1 },
-          },
-          { new: true, runValidators: true }
-        );
-
-        if (!credential) {
-          return jsonResponse(
-            {
-              success: false,
-              message:
-                "The student needs an active examination credential before a retake can be authorized. Generate the missing credential first.",
+            $unset: {
+              retakeAuthorizedAt: "",
+              retakeAuthorizedBy: "",
+              retakeReason: "",
             },
-            409
-          );
-        }
-
-        newPassword = password;
-        credentialUpdated = true;
-      }
-
-      const authorizationTime = new Date();
-
-      const authorizationResult = await ExaminationAttempt.updateOne(
-        {
-          _id: latestAttempt._id,
-          retakeAuthorized: { $ne: true },
-          status: { $in: FINISHED_ATTEMPT_STATUSES },
-        },
-        {
-          $set: {
-            retakeAuthorized: true,
-            retakeAuthorizedAt: authorizationTime,
-            retakeAuthorizedBy: adminId,
-            retakeReason: cleanReason,
-          },
-        },
-        { runValidators: true }
-      );
-
-      if (authorizationResult.modifiedCount !== 1) {
-        return jsonResponse(
-          {
-            success: false,
-            message:
-              "The attempt changed while authorization was being processed. Reload the student list and try again.",
-            credentialUpdated,
-          },
-          409
+          }
         );
       }
 
-      return jsonResponse({
-        success: true,
-        message:
-          "Retake authorization recorded. The previous attempt and result have been preserved. A separate attempt must be created when the student starts the retake.",
-        student: {
-          _id: String(student._id),
-          studentId: student.studentId,
-          fullName: student.fullName,
-        },
-        previousAttemptId: String(latestAttempt._id),
-        previousAttemptNumber: latestAttempt.attemptNumber,
-        examinationPassword: newPassword,
-        retakeReason: cleanReason,
-        retakeAuthorizedAt: authorizationTime,
-      });
+      if (error?.code === 11000) {
+        skippedCount += 1;
+        continue;
+      }
+
+      throw error;
     }
 
+    credentials.push({
+      studentDatabaseId: String(student._id),
+      studentId: student.studentId,
+      fullName: student.fullName,
+      examinationPassword: password,
+      isRetake,
+    });
+
+    if (isRetake) {
+      authorizedCount += 1;
+    }
+  }
+
+  return jsonResponse({
+    success: true,
+    message:
+      credentials.length > 0
+        ? "Examination passwords generated successfully. Save or securely distribute the passwords."
+        : "No new passwords were generated. The selected students may already have active passwords, unfinished attempts, or existing retake authorizations.",
+    generatedCount: credentials.length,
+    authorizedRetakeCount: authorizedCount,
+    skippedCount,
+    credentials,
+  });
+}
+
+
+if (action === "authorizeSelectedRetakes") {
+  if (category !== "COMMON_ENTRANCE") {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "Bulk retake authorization is only available for Common Entrance.",
+      },
+      403
+    );
+  }
+
+  if (
+    !Array.isArray(studentIds) ||
+    studentIds.length === 0 ||
+    studentIds.length > MAX_SELECTED_STUDENTS ||
+    studentIds.some(
+      (id) =>
+        typeof id !== "string" ||
+        !mongoose.isValidObjectId(id)
+    ) ||
+    new Set(studentIds).size !== studentIds.length
+  ) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "Select between 1 and 500 valid, unique students.",
+      },
+      400
+    );
+  }
+
+  if (confirmed !== true) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "Administrator confirmation is required.",
+      },
+      400
+    );
+  }
+
+  if (!isWithinAccessWindow(examination)) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "Retakes can only be authorized while the examination is published or ongoing and its access window is open.",
+      },
+      409
+    );
+  }
+
+  const eligibleStudents = await findEligibleStudents(
+    examination,
+    category
+  );
+
+  const eligibleMap = new Map(
+    eligibleStudents.map((student) => [
+      String(student._id),
+      student,
+    ])
+  );
+
+  const selectedStudents = studentIds.map((id) =>
+    eligibleMap.get(id)
+  );
+
+  if (selectedStudents.some((student) => !student)) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "One or more selected students are not eligible for this examination.",
+      },
+      400
+    );
+  }
+
+ 
+  const matchingExaminations = await Examination.find({
+    category: "COMMON_ENTRANCE",
+  })
+    .select("_id")
+    .lean();
+
+  const matchingExaminationIds = matchingExaminations.map(
+    (item) => item._id
+  );
+
+  const authorizationTime = new Date();
+  const authorizationReason =
+    "Admin-approved Common Entrance access";
+
+  const operations = [];
+
+  for (const student of selectedStudents) {
+    const previousAttempt = await ExaminationAttempt.findOne({
+      examination: { $in: matchingExaminationIds },
+      student: student._id,
+      status: { $in: FINISHED_ATTEMPT_STATUSES },
+    }).sort({ submittedAt: -1, createdAt: -1, _id: -1 });
+
+    if (!previousAttempt) {
+      return jsonResponse(
+        {
+          success: false,
+          message:
+            `${student.fullName} has no completed previous Common Entrance attempt and does not need authorization.`,
+        },
+        409
+      );
+    }
+
+    const existingAuthorization =
+      await CommonEntranceAuthorization.findOne({
+        examination: examination._id,
+        candidate: student._id,
+        isActive: true,
+      });
+
+    if (existingAuthorization) {
+      return jsonResponse(
+        {
+          success: false,
+          message:
+            `${student.fullName} is already authorized for this examination.`,
+        },
+        409
+      );
+    }
+
+    operations.push({
+      updateOne: {
+        filter: {
+          examination: examination._id,
+          candidate: student._id,
+        },
+        update: {
+          $set: {
+            authorizedBy: adminId,
+            authorizedAt: authorizationTime,
+            reason: authorizationReason,
+            isActive: true,
+          },
+        },
+        upsert: true,
+      },
+    });
+  }
+
+  const result = await CommonEntranceAuthorization.bulkWrite(
+    operations,
+    { ordered: true }
+  );
+
+  const authorizedCount =
+    result.upsertedCount + result.modifiedCount;
+
+  if (authorizedCount !== selectedStudents.length) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "Some student authorizations could not be completed. Reload the student list and check their authorization status.",
+        authorizedCount,
+      },
+      409
+    );
+  }
+
+  return jsonResponse({
+    success: true,
+    message:
+      "Common Entrance access authorization successfully recorded for all selected students.",
+    authorizedCount,
+    authorizedAt: authorizationTime,
+  });
+}
+
+   if (action === "authorizeRetake") {
+  if (
+    typeof studentId !== "string" ||
+    !mongoose.isValidObjectId(studentId)
+  ) {
+    return jsonResponse(
+      { success: false, message: "A valid student ID is required." },
+      400
+    );
+  }
+
+  const cleanReason = typeof reason === "string" ? reason.trim() : "";
+
+  if (cleanReason.length < 5 || cleanReason.length > 500) {
+    return jsonResponse(
+      {
+        success: false,
+        message: "Provide a reason between 5 and 500 characters.",
+      },
+      400
+    );
+  }
+
+  if (confirmed !== true) {
+    return jsonResponse(
+      {
+        success: false,
+        message: "Explicit administrator confirmation is required.",
+      },
+      400
+    );
+  }
+
+  if (!isWithinAccessWindow(examination)) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "Authorization is only available while the examination is published or ongoing and its access window is open.",
+      },
+      409
+    );
+  }
+
+  const eligibleStudents = await findEligibleStudents(
+    examination,
+    category
+  );
+
+  const student = eligibleStudents.find(
+    (item) => String(item._id) === studentId
+  );
+
+  if (!student) {
+    return jsonResponse(
+      {
+        success: false,
+        message: "The student is not eligible for this examination.",
+      },
+      404
+    );
+  }
+
+  // COMMON ENTRANCE AUTHORIZATION
+if (category === "COMMON_ENTRANCE") {
+  // Only authorize another attempt after the student has
+  // completed an attempt in this selected examination.
+  const previousAttempt = await ExaminationAttempt.findOne({
+    examination: examination._id,
+    student: student._id,
+    status: { $in: FINISHED_ATTEMPT_STATUSES },
+  }).sort({
+    submittedAt: -1,
+    createdAt: -1,
+    _id: -1,
+  });
+
+  if (!previousAttempt) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "This student must first complete an attempt in this Common Entrance examination before another authorization can be granted.",
+      },
+      409
+    );
+  }
+
+  const existingAuthorization =
+    await CommonEntranceAuthorization.findOne({
+      examination: examination._id,
+      candidate: student._id,
+      isActive: true,
+    });
+
+  if (existingAuthorization) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "This student has already been authorized for this Common Entrance examination.",
+      },
+      409
+    );
+  }
+
+  const authorizationTime = new Date();
+
+  await CommonEntranceAuthorization.findOneAndUpdate(
+    {
+      examination: examination._id,
+      candidate: student._id,
+    },
+    {
+      $set: {
+        authorizedBy: adminId,
+        authorizedAt: authorizationTime,
+        reason: cleanReason,
+        isActive: true,
+      },
+    },
+    {
+      upsert: true,
+      new: true,
+      runValidators: true,
+      setDefaultsOnInsert: true,
+    }
+  );
+
+  return jsonResponse({
+    success: true,
+    message:
+      "Common Entrance access authorization recorded successfully.",
+    student: {
+      _id: String(student._id),
+      studentId: student.studentId,
+      fullName: student.fullName,
+    },
+    previousAttemptId: String(previousAttempt._id),
+    authorization: {
+      examinationId: String(examination._id),
+      authorizedAt: authorizationTime,
+      reason: cleanReason,
+    },
+  });
+}
+
+  // SCHOOL STUDENTS RETAKE AUTHORIZATION
+  const matchingExaminationIds =
+    await findRelevantSchoolExaminations(examination);
+
+  const latestAttempt = await ExaminationAttempt.findOne({
+    examination: { $in: matchingExaminationIds },
+    student: student._id,
+  }).sort({ createdAt: -1, _id: -1 });
+
+  if (!latestAttempt) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "No previous attempt exists for the matching examination. This student does not need retake authorization.",
+      },
+      409
+    );
+  }
+
+  if (
+    !FINISHED_ATTEMPT_STATUSES.includes(
+      String(latestAttempt.status || "").toUpperCase()
+    )
+  ) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "The student's latest attempt is not finished, so a retake cannot be authorized yet.",
+      },
+      409
+    );
+  }
+
+  if (latestAttempt.retakeAuthorized) {
+    return jsonResponse(
+      {
+        success: false,
+        message: "This attempt already has a retake authorization.",
+      },
+      409
+    );
+  }
+
+  let newPassword = null;
+  let credentialUpdated = false;
+
+  const password = generateStudentPassword();
+  const passwordHash = await bcrypt.hash(password, 12);
+  const passwordEncrypted = encryptCredential(password);
+
+  const credential = await ExaminationCredential.findOneAndUpdate(
+    {
+      examination: examination._id,
+      student: student._id,
+      category,
+      isActive: true,
+    },
+    {
+      $set: {
+        passwordHash,
+        passwordEncrypted,
+        generatedBy: adminId,
+        generatedAt: new Date(),
+        lastRetakeAuthorizedAt: new Date(),
+        lastRetakeAuthorizedBy: adminId,
+      },
+      $inc: { retakeCount: 1 },
+    },
+    { new: true, runValidators: true }
+  );
+
+  if (!credential) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "The student needs an active examination password before a retake can be authorized. Generate the missing password first.",
+      },
+      409
+    );
+  }
+
+  newPassword = password;
+  credentialUpdated = true;
+
+  const authorizationTime = new Date();
+
+  const authorizationResult = await ExaminationAttempt.updateOne(
+    {
+      _id: latestAttempt._id,
+      retakeAuthorized: { $ne: true },
+      status: { $in: FINISHED_ATTEMPT_STATUSES },
+    },
+    {
+      $set: {
+        retakeAuthorized: true,
+        retakeAuthorizedAt: authorizationTime,
+        retakeAuthorizedBy: adminId,
+        retakeReason: cleanReason,
+      },
+    },
+    { runValidators: true }
+  );
+
+  if (authorizationResult.modifiedCount !== 1) {
+    return jsonResponse(
+      {
+        success: false,
+        message:
+          "The attempt changed while authorization was being processed. Reload the student list and try again.",
+        credentialUpdated,
+      },
+      409
+    );
+  }
+
+  return jsonResponse({
+    success: true,
+    message:
+      "Retake authorization recorded. The previous attempt and result have been preserved. A separate attempt must be created when the student starts the retake.",
+    student: {
+      _id: String(student._id),
+      studentId: student.studentId,
+      fullName: student.fullName,
+      isRetakeExamination:
+        examination.isRetakeExamination === true,
+    },
+    previousAttemptId: String(latestAttempt._id),
+    previousAttemptNumber: latestAttempt.attemptNumber,
+    examinationPassword: newPassword,
+    retakeReason: cleanReason,
+    retakeAuthorizedAt: authorizationTime,
+  });
+}
     return jsonResponse(
       { success: false, message: "Unsupported action." },
       400

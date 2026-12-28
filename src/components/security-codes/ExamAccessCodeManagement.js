@@ -95,19 +95,81 @@ function downloadCSV(filename, rows) {
   URL.revokeObjectURL(url);
 }
 
-function getAttemptLabel(student) {
-  if (!student?.hasPreviousAttempt) return "No previous attempt";
+function hasDisplayedAttempt(student) {
+  if (student?.isRetakeExamination && student?.hasRetakeAttempt) {
+    return true;
+  }
 
-  return statusLabel(student.previousAttemptStatus || "UNKNOWN");
+  return Boolean(student?.hasPreviousAttempt);
+}
+
+function getDisplayedAttemptStatus(student) {
+  if (student?.isRetakeExamination && student?.hasRetakeAttempt) {
+    return student?.retakeAttemptStatus;
+  }
+
+  return student?.previousAttemptStatus;
+}
+
+function getAttemptLabel(student) {
+  if (!hasDisplayedAttempt(student)) {
+    return "No previous attempt";
+  }
+
+  return statusLabel(getDisplayedAttemptStatus(student) || "UNKNOWN");
+}
+
+function getDisplayedAttemptNumber(student) {
+  if (student?.isRetakeExamination && student?.hasRetakeAttempt) {
+    return student?.retakeAttemptNumber;
+  }
+
+  return student?.previousAttemptNumber;
+}
+
+function getDisplayedScore(student) {
+  if (student?.isRetakeExamination && student?.hasRetakeAttempt) {
+    return student?.retakeScore;
+  }
+
+  return student?.previousScore;
+}
+
+function getDisplayedPercentage(student) {
+  if (student?.isRetakeExamination && student?.hasRetakeAttempt) {
+    return student?.retakePercentage;
+  }
+
+  return student?.previousPercentage;
 }
 
 function isFinishedAttempt(student) {
   return (
-    student?.hasPreviousAttempt &&
+    hasDisplayedAttempt(student) &&
     FINISHED_ATTEMPT_STATUSES.includes(
-      String(student.previousAttemptStatus || "").toUpperCase()
+      String(getDisplayedAttemptStatus(student) || "").toUpperCase()
     )
   );
+}
+
+function shouldShowAuthorizationControl(student, category) {
+  if (category === "COMMON_ENTRANCE") {
+    return (
+      student?.hasPreviousCommonEntranceAttempt === true ||
+      student?.hasCompletedAttemptInCurrentExamWindow === true
+    );
+  }
+
+  return isFinishedAttempt(student);
+}
+
+
+function isAuthorizedForSelectedExamination(student, category) {
+  if (category === "COMMON_ENTRANCE") {
+    return student?.isAuthorizedForCurrentExamination === true;
+  }
+
+  return student?.retakeAuthorized === true;
 }
 
 function isWithinAccessWindow(exam) {
@@ -284,23 +346,40 @@ export default function ExamAccessCodeManagement({ category }) {
           { method: "GET" }
         );
 
-        const loadedStudents = Array.isArray(data.students)
-  ? data.students
+       const loadedStudents = Array.isArray(data.students)
+  ? data.students.map((student) => ({
+      ...student,
+      isRetakeExamination:
+        exam.isRetakeExamination === true,
+    }))
   : [];
 
 setStudents(loadedStudents);
 
-const shouldAutoSelect =
-  category === "COMMON_ENTRANCE" ||
-  (category === "SCHOOL_STUDENTS" &&
-    exam.isRetakeExamination === true);
+const shouldAutoSelectSchoolRetake =
+  category === "SCHOOL_STUDENTS" &&
+  exam.isRetakeExamination === true;
 
-if (shouldAutoSelect) {
+const shouldAutoSelectCommonEntrance =
+  category === "COMMON_ENTRANCE";
+
+if (shouldAutoSelectSchoolRetake) {
   setSelectedStudentIds(
     loadedStudents
       .filter((student) => !student.hasPreviousAttempt)
       .map((student) => String(student._id))
   );
+} else if (shouldAutoSelectCommonEntrance) {
+  setSelectedStudentIds(
+    loadedStudents
+      .filter(
+        (student) =>
+          student.hasPreviousCommonEntranceAttempt !== true
+      )
+      .map((student) => String(student._id))
+  );
+} else {
+  setSelectedStudentIds([]);
 }
       } catch (error) {
         if (!sessionExpired) {
@@ -435,16 +514,19 @@ if (shouldAutoSelect) {
     );
   }, [students, studentSearch]);
 
-  const eligibleFilteredStudents = useMemo(() => {
-    if (!selectedExam || !isWithinAccessWindow(selectedExam)) return [];
-    return filteredStudents;
-  }, [filteredStudents, selectedExam]);
+ const eligibleFilteredStudents = useMemo(() => {
+  if (!selectedExam || !isWithinAccessWindow(selectedExam)) {
+    return [];
+  }
 
-  const allVisibleSelected =
-    eligibleFilteredStudents.length > 0 &&
-    eligibleFilteredStudents.every((student) =>
-      selectedStudentIds.includes(String(student._id))
-    );
+  return filteredStudents;
+}, [filteredStudents, selectedExam]);
+
+const allVisibleSelected =
+  eligibleFilteredStudents.length > 0 &&
+  eligibleFilteredStudents.every((student) =>
+    selectedStudentIds.includes(String(student._id))
+  );
 
   const stats = useMemo(() => {
     const published = examinations.filter((exam) =>
@@ -744,14 +826,36 @@ if (shouldAutoSelect) {
   };
 
   const openRetakeModal = (student) => {
-    if (!selectedExam || !isWithinAccessWindow(selectedExam)) {
+  if (!selectedExam || !isWithinAccessWindow(selectedExam)) {
+    showToast(
+      category === "COMMON_ENTRANCE"
+        ? "Common Entrance authorization is only available while the examination access window is open."
+        : "Retake authorization is only available while the examination access window is open.",
+      "warning"
+    );
+    return;
+  }
+
+  if (category === "COMMON_ENTRANCE") {
+    if (
+      student.hasPreviousCommonEntranceAttempt !== true &&
+      student.hasCompletedAttemptInCurrentExamWindow !== true
+    ) {
       showToast(
-        "Retake authorization is only available while the examination access window is open.",
+        "This student has no previous completed Common Entrance examination eligible for authorization.",
         "warning"
       );
       return;
     }
 
+    if (isAuthorizedForSelectedExamination(student, category)) {
+      showToast(
+        "This student has already been authorized for this Common Entrance examination.",
+        "warning"
+      );
+      return;
+    }
+  } else {
     if (!isFinishedAttempt(student)) {
       showToast(
         "This student does not have a finished attempt eligible for retake authorization.",
@@ -768,21 +872,19 @@ if (shouldAutoSelect) {
       return;
     }
 
-    if (
-      category === "SCHOOL_STUDENTS" &&
-      !student.hasExaminationPassword
-    ) {
+    if (!student.hasExaminationPassword) {
       showToast(
         "This student does not have an active examination password.",
         "warning"
       );
       return;
     }
+  }
 
-    setRetakeStudent(student);
-    setRetakeReason("");
-    setRetakeConfirmed(false);
-  };
+  setRetakeStudent(student);
+  setRetakeReason("");
+  setRetakeConfirmed(false);
+};
 
   const closeRetakeModal = () => {
     if (processing) return;
@@ -791,100 +893,177 @@ if (shouldAutoSelect) {
     setRetakeReason("");
     setRetakeConfirmed(false);
   };
+const handleAuthorizeRetake = async () => {
+  if (!selectedExam || !retakeStudent) return;
 
-  const handleAuthorizeRetake = async () => {
-    if (!selectedExam || !retakeStudent) return;
+  const isCommonEntrance = category === "COMMON_ENTRANCE";
+  const reason = retakeReason.trim();
 
-    const reason = retakeReason.trim();
+  if (reason.length < 5 || reason.length > 500) {
+    showToast(
+      "Enter a reason containing between 5 and 500 characters.",
+      "warning"
+    );
+    return;
+  }
 
-    if (reason.length < 5 || reason.length > 500) {
-      showToast(
-        "Enter a reason containing between 5 and 500 characters.",
-        "warning"
-      );
-      return;
-    }
+  if (!retakeConfirmed) {
+    showToast(
+      isCommonEntrance
+        ? "Confirm the Common Entrance authorization before proceeding."
+        : "Confirm the retake authorization before proceeding.",
+      "warning"
+    );
+    return;
+  }
 
-    if (!retakeConfirmed) {
-      showToast("Confirm the retake authorization before proceeding.", "warning");
-      return;
-    }
+  setProcessing(true);
+  setActiveAction("authorizeRetake");
 
-    setProcessing(true);
-    setActiveAction("authorizeRetake");
+  try {
+    const data = await postAction({
+      action: "authorizeRetake",
+      examinationId: selectedExam._id,
+      studentId: retakeStudent._id,
+      reason,
+      confirmed: true,
+    });
 
-    try {
-      const data = await postAction({
-        action: "authorizeRetake",
-        examinationId: selectedExam._id,
-        studentId: retakeStudent._id,
-        reason,
-        confirmed: true,
-      });
+    if (!isCommonEntrance && data.examinationPassword) {
+      setCredentials([
+        {
+          studentId: retakeStudent.studentId,
+          fullName: retakeStudent.fullName,
+          examinationPassword: data.examinationPassword,
+        },
+      ]);
 
-      if (data.examinationPassword) {
-        setCredentials([
-          {
-            studentId: retakeStudent.studentId,
-            fullName: retakeStudent.fullName,
-            examinationPassword: data.examinationPassword,
-          },
-        ]);
-        setCredentialTitle(
-          `${retakeStudent.fullName} — Updated Examination Password`
-        );
-        setRevealedPasswords({});
-        setShowCredentials(true);
-      }
-
-      setRetakeStudent(null);
-      setRetakeReason("");
-      setRetakeConfirmed(false);
-
-      showToast(
-        data.message ||
-          "Retake authorization recorded successfully.",
-        "success"
+      setCredentialTitle(
+        `${retakeStudent.fullName} — Updated Examination Password`
       );
 
-      await loadExaminations(true);
-      await loadStudents(selectedExam);
-    } catch (error) {
-      showToast(
-        error.message || "Unable to authorize retake.",
-        "error"
-      );
-    } finally {
-      setProcessing(false);
-      setActiveAction("");
+      setRevealedPasswords({});
+      setShowCredentials(true);
     }
-  };
 
-  const toggleStudentSelection = (studentId) => {
-    const id = String(studentId);
+    setRetakeStudent(null);
+    setRetakeReason("");
+    setRetakeConfirmed(false);
 
+    showToast(
+      data.message ||
+        (isCommonEntrance
+          ? "Common Entrance authorization recorded successfully."
+          : "Retake authorization recorded successfully."),
+      "success"
+    );
+
+    await loadExaminations(true);
+    await loadStudents(selectedExam);
+  } catch (error) {
+    showToast(
+      error.message ||
+        (isCommonEntrance
+          ? "Unable to authorize Common Entrance access."
+          : "Unable to authorize retake."),
+      "error"
+    );
+  } finally {
+    setProcessing(false);
+    setActiveAction("");
+  }
+};
+
+ const toggleStudentSelection = (studentId) => {
+  const id = String(studentId);
+
+  setSelectedStudentIds((current) =>
+    current.includes(id)
+      ? current.filter((item) => item !== id)
+      : [...current, id]
+  );
+};
+
+  
+const toggleSelectAllVisible = () => {
+  const visibleIds = eligibleFilteredStudents.map((student) =>
+    String(student._id)
+  );
+
+  if (allVisibleSelected) {
     setSelectedStudentIds((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id]
+      current.filter((id) => !visibleIds.includes(id))
     );
-  };
+  } else {
+    setSelectedStudentIds((current) =>
+      Array.from(new Set([...current, ...visibleIds]))
+    );
+  }
+};
 
-  const toggleSelectAllVisible = () => {
-    const visibleIds = eligibleFilteredStudents.map((student) =>
-      String(student._id)
+  const authorizeSelectedRetakes = async () => {
+  if (category !== "COMMON_ENTRANCE") return;
+
+  if (!selectedExam?._id) {
+    showToast("Please select an examination first.", "warning");
+    return;
+  }
+
+  if (!isWithinAccessWindow(selectedExam)) {
+    showToast(
+      "Common Entrance authorization is only available while the examination access window is open.",
+      "warning"
+    );
+    return;
+  }
+
+  const eligibleStudentIds = selectedStudentIds.filter((id) => {
+    const student = students.find(
+      (item) => String(item._id) === String(id)
     );
 
-    if (allVisibleSelected) {
-      setSelectedStudentIds((current) =>
-        current.filter((id) => !visibleIds.includes(id))
-      );
-    } else {
-      setSelectedStudentIds((current) =>
-        Array.from(new Set([...current, ...visibleIds]))
-      );
-    }
-  };
+    return (
+      student?.hasPreviousCommonEntranceAttempt === true &&
+      !isAuthorizedForSelectedExamination(student, category)
+    );
+  });
+
+  if (eligibleStudentIds.length === 0) {
+    showToast(
+      "Select returning Common Entrance students who have not already been authorized for this examination.",
+      "warning"
+    );
+    return;
+  }
+
+  try {
+    setLoading(true);
+
+    const result = await postAction({
+      action: "authorizeSelectedRetakes",
+      category: "COMMON_ENTRANCE",
+      examinationId: selectedExam._id,
+      studentIds: eligibleStudentIds,
+      confirmed: true,
+    });
+
+    showToast(
+      result.message ||
+        "Selected students have been authorized successfully.",
+      "success"
+    );
+
+    setSelectedStudentIds([]);
+    await loadStudents(selectedExam);
+  } catch (error) {
+    showToast(
+      error.message || "Unable to authorize selected students.",
+      "error"
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   const copyCredentials = async () => {
     if (!credentials.length) return;
@@ -1442,22 +1621,23 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                   </div>
                 ) : (
                   <>
-                  {category === "SCHOOL_STUDENTS" && (
-                    <div className="flex flex-col gap-3 border-b border-gray-100 bg-gray-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-                      <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-                        <input
-                          type="checkbox"
-                          checked={allVisibleSelected}
-                          onChange={toggleSelectAllVisible}
-                          disabled={
-                            !currentExamCanPrepare ||
-                            eligibleFilteredStudents.length === 0
-                          }
-                          className="h-4 w-4 rounded border-gray-300 accent-red-800"
-                        />
-                        Select all visible students
-                      </label>
+                  
+                  <div className="flex flex-col gap-3 border-b border-gray-100 bg-gray-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <label className="inline-flex items-center gap-2 text-sm text-gray-700">
+                      <input
+                        type="checkbox"
+                        checked={allVisibleSelected}
+                        onChange={toggleSelectAllVisible}
+                        disabled={
+                          !currentExamCanPrepare ||
+                          eligibleFilteredStudents.length === 0
+                        }
+                        className="h-4 w-4 rounded border-gray-300 accent-red-800"
+                      />
+                      Select all visible students
+                    </label>
 
+                    {category === "SCHOOL_STUDENTS" && (
                       <button
                         type="button"
                         disabled={
@@ -1473,8 +1653,25 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                         <FaKey />
                         Generate for Selected ({selectedStudentIds.length})
                       </button>
-                    </div>
                     )}
+
+                    {category === "COMMON_ENTRANCE" && (
+                      <button
+                        type="button"
+                        disabled={
+                          processing ||
+                          !currentExamCanPrepare ||
+                          selectedStudentIds.length === 0
+                        }
+                        onClick={authorizeSelectedRetakes}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-600"
+                      >
+                        <FaCheckCircle />
+                        Authorize Selected Students ({selectedStudentIds.length})
+                      </button>
+                    )}
+                  </div>
+
 
                     {/* Desktop student table */}
                     <div className="hidden overflow-x-auto lg:block">
@@ -1500,12 +1697,12 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                         <tbody className="divide-y divide-gray-100">
                           {filteredStudents.map((student) => {
                             const id = String(student._id);
-                            const canRetake =
-                              currentExamCanPrepare &&
-                              isFinishedAttempt(student) &&
-                              !student.retakeAuthorized &&
-                              (category !== "SCHOOL_STUDENTS" ||
-                                student.hasExaminationPassword);
+                           const canRetake =
+                            currentExamCanPrepare &&
+                            shouldShowAuthorizationControl(student, category) &&
+                            !isAuthorizedForSelectedExamination(student, category) &&
+                            (category !== "SCHOOL_STUDENTS" ||
+                              student.hasExaminationPassword);
 
                             return (
                               <tr key={id} className="hover:bg-gray-50">
@@ -1535,7 +1732,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                                 <td className="px-4 py-4">
                                   <span
                                     className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
-                                      !student.hasPreviousAttempt
+                                      !hasDisplayedAttempt(student)
                                         ? "bg-gray-100 text-gray-600"
                                         : student.retakeAuthorized
                                         ? "bg-blue-100 text-blue-800"
@@ -1547,23 +1744,24 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                                     {getAttemptLabel(student)}
                                   </span>
 
-                                 {student.hasPreviousAttempt && (
-                                <div className="mt-2 space-y-1 text-xs text-gray-500">
-                                  {student.previousAttemptNumber && (
-                                    <p>Attempt: {student.previousAttemptNumber}</p>
+                                
+                                    {hasDisplayedAttempt(student) && (
+                                    <div className="mt-2 space-y-1 text-xs text-gray-500">
+                                      {getDisplayedAttemptNumber(student) && (
+                                        <p>Attempt: {getDisplayedAttemptNumber(student)}</p>
+                                      )}
+
+                                      {getDisplayedScore(student) !== null &&
+                                        getDisplayedScore(student) !== undefined && (
+                                          <p>Score: {getDisplayedScore(student)}</p>
+                                        )}
+
+                                      {getDisplayedPercentage(student) !== null &&
+                                        getDisplayedPercentage(student) !== undefined && (
+                                          <p>Percentage: {getDisplayedPercentage(student)}%</p>
+                                        )}
+                                    </div>
                                   )}
-
-                                  {student.previousScore !== null &&
-                                    student.previousScore !== undefined && (
-                                      <p>Score: {student.previousScore}</p>
-                                    )}
-
-                                  {student.previousPercentage !== null &&
-                                    student.previousPercentage !== undefined && (
-                                      <p>Percentage: {student.previousPercentage}%</p>
-                                    )}
-                                </div>
-                              )}
                                 </td>
                                 <td className="px-4 py-4 text-sm">
                                   {student.hasExaminationPassword ? (
@@ -1577,8 +1775,10 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                                     </span>
                                   )}
                                 </td>
-                                <td className="px-4 py-4">
-                                  {student.retakeAuthorized ? (
+                                
+                            <td className="px-4 py-4">
+                                {shouldShowAuthorizationControl(student, category) && (
+                                  isAuthorizedForSelectedExamination(student, category) ? (
                                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700">
                                       <FaCheckCircle />
                                       Authorized
@@ -1593,8 +1793,10 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                                       <FaRedo />
                                       Authorize
                                     </button>
-                                  )}
-                                </td>
+                                  )
+                                )}
+                              </td>
+                              
                               </tr>
                             );
                           })}
@@ -1607,11 +1809,11 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                       {filteredStudents.map((student) => {
                         const id = String(student._id);
                         const canRetake =
-                          currentExamCanPrepare &&
-                          isFinishedAttempt(student) &&
-                          !student.retakeAuthorized &&
-                          (category !== "SCHOOL_STUDENTS" ||
-                            student.hasExaminationPassword);
+                        currentExamCanPrepare &&
+                        shouldShowAuthorizationControl(student, category) &&
+                        !isAuthorizedForSelectedExamination(student, category) &&
+                        (category !== "SCHOOL_STUDENTS" ||
+                          student.hasExaminationPassword);
 
                         return (
                           <div
@@ -1651,23 +1853,23 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                                 {getAttemptLabel(student)}
                               </p>
 
-                              {student.hasPreviousAttempt && (
-                                <div className="mt-2 space-y-1 text-xs text-gray-500">
-                                  {student.previousAttemptNumber && (
-                                    <p>Attempt: {student.previousAttemptNumber}</p>
-                                  )}
-
-                                  {student.previousScore !== null &&
-                                    student.previousScore !== undefined && (
-                                      <p>Score: {student.previousScore}</p>
+                              {hasDisplayedAttempt(student) && (
+                                  <div className="mt-2 space-y-1 text-xs text-gray-500">
+                                    {getDisplayedAttemptNumber(student) && (
+                                      <p>Attempt: {getDisplayedAttemptNumber(student)}</p>
                                     )}
 
-                                  {student.previousPercentage !== null &&
-                                    student.previousPercentage !== undefined && (
-                                      <p>Percentage: {student.previousPercentage}%</p>
-                                    )}
-                                </div>
-                              )}
+                                    {getDisplayedScore(student) !== null &&
+                                      getDisplayedScore(student) !== undefined && (
+                                        <p>Score: {getDisplayedScore(student)}</p>
+                                      )}
+
+                                    {getDisplayedPercentage(student) !== null &&
+                                      getDisplayedPercentage(student) !== undefined && (
+                                        <p>Percentage: {getDisplayedPercentage(student)}%</p>
+                                      )}
+                                  </div>
+                                )}
                             </div>
                               <div className="rounded-lg bg-gray-50 p-3">
                                 <p className="text-xs font-semibold uppercase text-gray-500">
@@ -1687,24 +1889,26 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                               </div>
                             </div>
 
-                            <div className="mt-3">
-                              {student.retakeAuthorized ? (
-                                <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-800">
-                                  <FaCheckCircle />
-                                  Retake authorized
-                                </span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  disabled={!canRetake || processing}
-                                  onClick={() => openRetakeModal(student)}
-                                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 px-3 py-2.5 text-sm font-semibold text-red-800 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-400"
-                                >
-                                  <FaRedo />
-                                  Authorize Retake
-                                </button>
-                              )}
-                            </div>
+                            {shouldShowAuthorizationControl(student, category) && (
+                              <div className="mt-3">
+                                {isAuthorizedForSelectedExamination(student, category) ? (
+                                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-800">
+                                    <FaCheckCircle />
+                                    {category === "COMMON_ENTRANCE" ? "Access authorized" : "Retake authorized"}
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    disabled={!canRetake || processing}
+                                    onClick={() => openRetakeModal(student)}
+                                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 px-3 py-2.5 text-sm font-semibold text-red-800 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-400"
+                                  >
+                                    <FaRedo />
+                                    {category === "COMMON_ENTRANCE" ? "Authorize Access" : "Authorize Retake"}
+                                  </button>
+                                )}
+                              </div>
+                            )}
                           </div>
                         );
                       })}
@@ -1715,12 +1919,26 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
 
               <div className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-900">
                 <FaInfoCircle className="mt-1 shrink-0" />
+
                 <p>
-                  A retake authorization marks an eligible finished attempt as
-                  authorized; it does not create a new attempt by itself. For
-                  School Students, authorization also rotates the active exam
-                  password. For Common Entrance, the backend does not return a
-                  replacement password during retake authorization.
+                  {category === "COMMON_ENTRANCE" ? (
+                    <>
+                      Students who have never participated in a Common Entrance
+                      examination are eligible by default. Students with previous
+                      Common Entrance participation must be authorized specifically
+                      for the selected examination before they can access it.
+                      All eligible students use the shared examination access code.
+                      Authorization does not generate a replacement password or
+                      automatically grant access to other Common Entrance examinations.
+                    </>
+                  ) : (
+                    <>
+                      A retake authorization marks an eligible finished attempt as
+                      authorized; it does not create a new attempt by itself.
+                      For School Students, authorization also rotates the active
+                      examination password.
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -1784,133 +2002,159 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
         </div>
       )}
 
-      {/* Retake authorization modal */}
-      {retakeStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-start justify-between gap-3 bg-red-800 p-5 text-white">
-              <div>
-                <h3 className="text-lg font-bold">Authorize Examination Retake</h3>
-                <p className="mt-1 text-sm text-red-100">
-                  Review the student and provide a reason.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={closeRetakeModal}
-                disabled={processing}
-                aria-label="Close retake authorization"
-                className="rounded-lg p-2 hover:bg-red-700 disabled:opacity-50"
-              >
-                <FaTimes />
-              </button>
-            </div>
+      
+{/* Retake / Common Entrance authorization modal */}
+{retakeStudent && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4">
+    <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
 
-            <div className="space-y-5 p-5">
-              <div className="rounded-lg bg-gray-50 p-4">
-                <p className="text-sm font-semibold text-gray-900">
-                  {retakeStudent.fullName}
-                </p>
-                <p className="mt-1 text-sm text-gray-600">
-                  {retakeStudent.studentId}
-                  {retakeStudent.currentClass
-                    ? ` • ${retakeStudent.currentClass}`
-                    : ""}
-                </p>
-                <p className="mt-2 text-sm text-gray-600">
-                  Previous attempt:{" "}
-                  <span className="font-semibold text-gray-900">
-                    {getAttemptLabel(retakeStudent)}
-                  </span>
-                </p>
-              </div>
+      {/* Modal Header */}
+      <div className="flex shrink-0 items-start justify-between gap-3 bg-red-800 p-4 sm:p-5 text-white">
+        <div>
+          <h3 className="text-lg font-bold">
+            {category === "COMMON_ENTRANCE"
+              ? "Authorize Common Entrance Access"
+              : "Authorize Examination Retake"}
+          </h3>
+          <p className="mt-1 text-sm text-red-100">
+            Review the student and provide a reason.
+          </p>
+        </div>
 
-              <div>
-                <label
-                  htmlFor="retake-reason"
-                  className="mb-2 block text-sm font-semibold text-gray-800"
-                >
-                  Reason for retake authorization
-                  <span className="ml-1 text-red-700">*</span>
-                </label>
-                <textarea
-                  id="retake-reason"
-                  value={retakeReason}
-                  onChange={(event) => setRetakeReason(event.target.value)}
-                  rows={4}
-                  maxLength={500}
-                  placeholder="Explain why this student should be allowed to retake the examination..."
-                  className="w-full resize-y rounded-lg border border-gray-300 p-3 text-sm outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100"
-                />
-                <div className="mt-1 flex justify-between gap-3 text-xs text-gray-500">
-                  <span>Minimum 5 characters; maximum 500.</span>
-                  <span>{retakeReason.trim().length}/500</span>
-                </div>
-              </div>
+        <button
+          type="button"
+          onClick={closeRetakeModal}
+          disabled={processing}
+          aria-label="Close authorization"
+          className="shrink-0 rounded-lg p-2 hover:bg-red-700 disabled:opacity-50"
+        >
+          <FaTimes />
+        </button>
+      </div>
 
-              <label className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
-                <input
-                  type="checkbox"
-                  checked={retakeConfirmed}
-                  onChange={(event) =>
-                    setRetakeConfirmed(event.target.checked)
-                  }
-                  className="mt-1 h-4 w-4 shrink-0 accent-red-800"
-                />
-                <span>
-                  I confirm that I am authorizing this student to retake the
-                  examination. I understand this records the authorization and
-                  does not itself create a new examination attempt.
-                </span>
-              </label>
+      {/* Scrollable Modal Content */}
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-5">
 
-              {category === "SCHOOL_STUDENTS" && (
-                <p className="text-xs leading-5 text-gray-600">
-                  The backend will rotate the student&apos;s active examination
-                  password and return the new password if authorization
-                  succeeds.
-                </p>
-              )}
+        <div className="rounded-lg bg-gray-50 p-4">
+          <p className="text-sm font-semibold text-gray-900">
+            {retakeStudent.fullName}
+          </p>
+          <p className="mt-1 text-sm text-gray-600">
+            {retakeStudent.studentId}
+            {retakeStudent.currentClass
+              ? ` • ${retakeStudent.currentClass}`
+              : ""}
+          </p>
+          <p className="mt-2 text-sm text-gray-600">
+            Previous attempt:{" "}
+            <span className="font-semibold text-gray-900">
+              {getAttemptLabel(retakeStudent)}
+            </span>
+          </p>
+        </div>
 
-              {category === "COMMON_ENTRANCE" && (
-                <p className="text-xs leading-5 text-gray-600">
-                  The backend records the retake authorization but does not
-                  return a replacement password for Common Entrance.
-                </p>
-              )}
+        <div>
+          <label
+            htmlFor="retake-reason"
+            className="mb-2 block text-sm font-semibold text-gray-800"
+          >
+            {category === "COMMON_ENTRANCE"
+              ? "Reason for Common Entrance access authorization"
+              : "Reason for retake authorization"}
+            <span className="ml-1 text-red-700">*</span>
+          </label>
 
-              <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                <button
-                  type="button"
-                  onClick={closeRetakeModal}
-                  disabled={processing}
-                  className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleAuthorizeRetake}
-                  disabled={
-                    processing ||
-                    !retakeConfirmed ||
-                    retakeReason.trim().length < 5 ||
-                    retakeReason.trim().length > 500
-                  }
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-900 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-600"
-                >
-                  {processing ? (
-                    <FaSyncAlt className="animate-spin" />
-                  ) : (
-                    <FaUserCheck />
-                  )}
-                  {processing ? "Authorizing..." : "Confirm Authorization"}
-                </button>
-              </div>
-            </div>
+          <textarea
+            id="retake-reason"
+            value={retakeReason}
+            onChange={(event) => setRetakeReason(event.target.value)}
+            rows={4}
+            maxLength={500}
+            placeholder={
+              category === "COMMON_ENTRANCE"
+                ? "Explain why this returning student should be allowed to participate in this examination..."
+                : "Explain why this student should be allowed to retake the examination..."
+            }
+            className="w-full resize-y rounded-lg border border-gray-300 p-3 text-sm outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100"
+          />
+
+          <div className="mt-1 flex justify-between gap-3 text-xs text-gray-500">
+            <span>Minimum 5 characters; maximum 500.</span>
+            <span>{retakeReason.trim().length}/500</span>
           </div>
         </div>
-      )}
+
+        <label className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
+          <input
+            type="checkbox"
+            checked={retakeConfirmed}
+            onChange={(event) =>
+              setRetakeConfirmed(event.target.checked)
+            }
+            className="mt-1 h-4 w-4 shrink-0 accent-red-800"
+          />
+
+          <span>
+            {category === "COMMON_ENTRANCE"
+              ? "I confirm that I am authorizing this student to participate in the selected Common Entrance examination. I understand that this authorization applies only to this examination and does not automatically authorize access to other Common Entrance examinations."
+              : "I confirm that I am authorizing this student to retake the examination. I understand this records the authorization and does not itself create a new examination attempt."}
+          </span>
+        </label>
+
+        {category === "SCHOOL_STUDENTS" && (
+          <p className="text-xs leading-5 text-gray-600">
+            The backend will rotate the student&apos;s active examination
+            password and return the new password if authorization succeeds.
+          </p>
+        )}
+
+        {category === "COMMON_ENTRANCE" && (
+          <p className="text-xs leading-5 text-gray-600">
+            Authorization will be recorded specifically for this Common
+            Entrance examination. No replacement password will be generated.
+            The student must still use the shared examination access code.
+          </p>
+        )}
+      </div>
+
+      {/* Fixed Modal Footer */}
+      <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-gray-200 bg-white p-4 sm:flex-row sm:justify-end sm:p-5">
+        <button
+          type="button"
+          onClick={closeRetakeModal}
+          disabled={processing}
+          className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          onClick={handleAuthorizeRetake}
+          disabled={
+            processing ||
+            !retakeConfirmed ||
+            retakeReason.trim().length < 5 ||
+            retakeReason.trim().length > 500
+          }
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-900 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-600"
+        >
+          {processing ? (
+            <FaSyncAlt className="animate-spin" />
+          ) : (
+            <FaUserCheck />
+          )}
+          {processing
+            ? "Authorizing..."
+            : category === "COMMON_ENTRANCE"
+              ? "Authorize Access"
+              : "Confirm Authorization"}
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
 
       {/* Generated credentials modal */}
       {showCredentials && (

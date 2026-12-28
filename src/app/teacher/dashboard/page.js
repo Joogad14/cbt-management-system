@@ -173,10 +173,10 @@ export default function TeacherDashboardPage() {
       }).format(new Date())
     );
 
-    if (hour < 12) return "Good morning";
-    if (hour < 17) return "Good afternoon";
+    if (hour < 12) return "Good Morning";
+    if (hour < 17) return "Good Afternoon";
 
-    return "Good evening";
+    return "Good Evening";
   };
 
   const getInitial = () =>

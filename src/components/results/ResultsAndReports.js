@@ -23,6 +23,7 @@ import {
 } from "react-icons/fa";
 
 import DOMPurify from "isomorphic-dompurify";
+import UniversalContentRenderer from "@/components/common/UniversalContentRenderer";
 
 import { useToast } from "@/context/ToastContext";
 
@@ -31,12 +32,10 @@ function RichText({ content, className = "" }) {
     return null;
   }
 
-  const sanitizedHTML = DOMPurify.sanitize(String(content));
-
   return (
-    <div
+    <UniversalContentRenderer
+      content={content}
       className={className}
-      dangerouslySetInnerHTML={{ __html: sanitizedHTML }}
     />
   );
 }
@@ -144,10 +143,11 @@ const downloadStatementPDF = async () => {
 
     const html2pdf = (await import("html2pdf.js")).default;
 
-    const studentName = selectedStatement.student.fullName
-      .replace(/[^a-z0-9]/gi, "_");
+    const studentName = (
+      selectedStatement.student?.fullName || "Student"
+    ).replace(/[^a-z0-9]/gi, "_");
 
-    // Temporarily expand the statement to capture all its content.
+    // Expand the complete statement before capturing it.
     element.style.overflow = "visible";
     element.style.height = "auto";
     element.style.maxHeight = "none";
@@ -171,63 +171,219 @@ const downloadStatementPDF = async () => {
         useCORS: true,
         backgroundColor: "#ffffff",
 
-      onclone: (clonedDocument) => {
-  console.log("PDF STEP 3: Sanitizing cloned stylesheets");
+        onclone: (clonedDocument) => {
+          console.log("PDF: Preparing cloned statement.");
 
-  const clonedElement = clonedDocument.querySelector(
-    '[data-pdf-capture="true"]'
-  );
+          const clonedElement = clonedDocument.querySelector(
+            '[data-pdf-capture="true"]'
+          );
 
-  if (!clonedElement) return;
+          if (!clonedElement) return;
 
-  clonedElement.style.overflow = "visible";
-  clonedElement.style.height = "auto";
-  clonedElement.style.maxHeight = "none";
-  clonedElement.style.flex = "none";
+          clonedElement.style.overflow = "visible";
+          clonedElement.style.height = "auto";
+          clonedElement.style.maxHeight = "none";
+          clonedElement.style.flex = "none";
+          clonedElement.style.minHeight = "0";
 
-  const sanitizeRules = (rules) => {
-    for (const rule of rules) {
-      // Process nested CSS rules such as media queries.
-      if (rule.cssRules) {
-        sanitizeRules(rule.cssRules);
-      }
+          // Safe Tailwind colour replacements.
+          const colorFallbacks = {
+            "--color-gray-50": "#f9fafb",
+            "--color-gray-100": "#f3f4f6",
+            "--color-gray-200": "#e5e7eb",
+            "--color-gray-300": "#d1d5db",
+            "--color-gray-400": "#9ca3af",
+            "--color-gray-500": "#6b7280",
+            "--color-gray-600": "#4b5563",
+            "--color-gray-700": "#374151",
+            "--color-gray-800": "#1f2937",
+            "--color-gray-900": "#111827",
 
-      if (!rule.style) continue;
+            "--color-red-50": "#fef2f2",
+            "--color-red-100": "#fee2e2",
+            "--color-red-200": "#fecaca",
+            "--color-red-300": "#fca5a5",
+            "--color-red-600": "#dc2626",
+            "--color-red-700": "#b91c1c",
 
-      const style = rule.style;
+            "--color-green-50": "#f0fdf4",
+            "--color-green-100": "#dcfce7",
+            "--color-green-300": "#86efac",
+            "--color-green-700": "#15803d",
 
-      for (let i = style.length - 1; i >= 0; i--) {
-        const property = style[i];
-        const value = style.getPropertyValue(property);
+            "--color-blue-50": "#eff6ff",
+            "--color-blue-100": "#dbeafe",
+            "--color-blue-800": "#1e40af",
 
-        if (/\b(lab|lch|oklab|oklch|color)\(/i.test(value)) {
-          let fallback = "#555555";
+            "--color-yellow-100": "#fef9c3",
+            "--color-yellow-800": "#854d0e",
 
-          if (property.includes("background-image")) {
-            fallback = "none";
-          } else if (property.includes("background")) {
-            fallback = "#ffffff";
-          } else if (property.includes("border")) {
-            fallback = "#d1d5db";
-          }
+            "--color-white": "#ffffff",
+            "--color-black": "#000000",
+          };
 
-          style.setProperty(property, fallback, "important");
-        }
-      }
-    }
-  };
+          const safeColor = (property) => {
+            const name = property.toLowerCase();
 
-  Array.from(clonedDocument.styleSheets).forEach((sheet) => {
-    try {
-      sanitizeRules(sheet.cssRules);
-    } catch (error) {
-      console.warn("Could not sanitize stylesheet:", error);
-    }
-  });
+            if (name.includes("background-image")) {
+              return "none";
+            }
 
-  console.log("PDF STEP 4: Stylesheet sanitization completed");
-},
-    },
+            if (name.includes("background")) {
+              return "#ffffff";
+            }
+
+            if (name.includes("border") || name.includes("outline")) {
+              return "#d1d5db";
+            }
+
+            if (
+              name.includes("text-fill") ||
+              name === "color" ||
+              name.includes("decoration")
+            ) {
+              return "#555555";
+            }
+
+            return "#555555";
+          };
+
+          // Replace unsupported colour functions in stylesheet source.
+          clonedDocument.querySelectorAll("style").forEach((styleElement) => {
+            let cssText = styleElement.textContent || "";
+
+            Object.entries(colorFallbacks).forEach(
+              ([variable, fallback]) => {
+                const escaped = variable.replace(
+                  /[.*+?^${}()|[\]\\]/g,
+                  "\\$&"
+                );
+
+                const pattern = new RegExp(
+                  `(${escaped}\\s*:\\s*)lab\\([^)]*\\)`,
+                  "gi"
+                );
+
+                cssText = cssText.replace(pattern, `$1${fallback}`);
+              }
+            );
+
+            cssText = cssText.replace(
+              /\b(?:lab|lch|oklab|oklch|color)\([^)]*\)/gi,
+              "#555555"
+            );
+
+            styleElement.textContent = cssText;
+          });
+
+          // Also sanitize accessible stylesheet CSS rules.
+          const sanitizeRules = (rules) => {
+            for (const rule of rules) {
+              if (rule.cssRules) {
+                sanitizeRules(rule.cssRules);
+              }
+
+              if (!rule.style) continue;
+
+              const style = rule.style;
+
+              for (let i = style.length - 1; i >= 0; i--) {
+                const property = style[i];
+                const value = style.getPropertyValue(property);
+
+                if (
+                  /\b(?:lab|lch|oklab|oklch|color)\(/i.test(value)
+                ) {
+                  if (property.startsWith("--")) {
+                    const fallback =
+                      colorFallbacks[property] || "#555555";
+
+                    style.setProperty(
+                      property,
+                      fallback,
+                      "important"
+                    );
+                  } else {
+                    style.setProperty(
+                      property,
+                      safeColor(property),
+                      "important"
+                    );
+                  }
+                }
+              }
+            }
+          };
+
+          Array.from(clonedDocument.styleSheets).forEach((sheet) => {
+            try {
+              sanitizeRules(sheet.cssRules);
+            } catch (error) {
+              console.warn(
+                "Unable to access a stylesheet:",
+                error
+              );
+            }
+          });
+
+          // Override any remaining unsupported values in inline styles.
+          clonedDocument.querySelectorAll("[style]").forEach((el) => {
+            const inlineStyle = el.getAttribute("style") || "";
+
+            if (
+              /\b(?:lab|lch|oklab|oklch|color)\(/i.test(inlineStyle)
+            ) {
+              el.setAttribute(
+                "style",
+                inlineStyle.replace(
+                  /\b(?:lab|lch|oklab|oklch|color)\([^)]*\)/gi,
+                  "#555555"
+                )
+              );
+            }
+          });
+
+          // Sanitize computed styles on the actual report elements.
+          // This catches inherited and browser-resolved colour values.
+          const elements = [
+            clonedDocument.documentElement,
+            clonedDocument.body,
+            ...clonedElement.querySelectorAll("*"),
+          ];
+
+          elements.forEach((el) => {
+            const computed = clonedDocument.defaultView.getComputedStyle(el);
+
+            for (let i = 0; i < computed.length; i++) {
+              const property = computed[i];
+              const value = computed.getPropertyValue(property);
+
+              if (
+                /\b(?:lab|lch|oklab|oklch|color)\(/i.test(value)
+              ) {
+                if (property.startsWith("--")) {
+                  el.style.setProperty(
+                    property,
+                    colorFallbacks[property] || "#555555",
+                    "important"
+                  );
+                } else {
+                  el.style.setProperty(
+                    property,
+                    safeColor(property),
+                    "important"
+                  );
+                }
+              }
+            }
+          });
+
+          // Ensure the report keeps a clean white PDF background.
+          clonedElement.style.backgroundColor = "#ffffff";
+
+          console.log("PDF: Cloned statement sanitization completed.");
+        },
+      },
 
       jsPDF: {
         unit: "mm",
@@ -240,21 +396,21 @@ const downloadStatementPDF = async () => {
       },
     };
 
-    console.log("PDF STEP 1: Starting PDF generation");
+    console.log("PDF: Starting statement generation.");
 
-await html2pdf()
-  .set(options)
-  .from(element)
-  .save();
+    await html2pdf()
+      .set(options)
+      .from(element)
+      .save();
 
-console.log("PDF STEP 2: PDF generation completed");
+    console.log("PDF: Statement generation completed.");
 
     showToast("Statement downloaded successfully.", "success");
   } catch (error) {
     console.error("Statement PDF error:", error);
     showToast("Unable to download statement PDF.", "error");
   } finally {
-    // Restore the original modal layout.
+    // Restore the original statement modal.
     element.style.overflow = originalStyles.overflow;
     element.style.height = originalStyles.height;
     element.style.maxHeight = originalStyles.maxHeight;
@@ -271,15 +427,34 @@ console.log("PDF STEP 2: PDF generation completed");
 const downloadCommonEntrancePDF = async () => {
   const element = commonEntranceStatementRef.current;
 
-  console.log("PDF SELECTED ATTEMPT:", selectedAttempt);
+  console.log(
+  "PDF DEBUG DATA:",
+  JSON.stringify(
+    {
+      selectedAttempt: selectedAttempt
+        ? {
+            id: selectedAttempt._id,
+            questionCount: selectedAttempt.reviewSnapshot?.length,
+            questions: selectedAttempt.reviewSnapshot?.map((q) => ({
+              content: q.content,
+              images: q.images,
+              options: q.options,
+            })),
+          }
+        : null,
 
-console.log(
-  "PDF REPORT IMAGE SOURCES:",
-  Array.from(element?.querySelectorAll("img") || []).map((img) => ({
-    src: img.getAttribute("src"),
-    alt: img.getAttribute("alt"),
-  }))
+      reportImages: Array.from(
+        element.querySelectorAll("img")
+      ).map((img) => ({
+        src: img.getAttribute("src"),
+        alt: img.getAttribute("alt"),
+      })),
+    },
+    null,
+    2
+  )
 );
+
 
   if (!element || !selectedResult || !selectedAttempt) {
     showToast("Common Entrance report is not ready.", "error");
@@ -309,6 +484,8 @@ console.log(
     element.scrollTop = 0;
 
     element.setAttribute("data-pdf-capture", "true");
+
+    
 
     const options = {
       margin: [8, 8, 8, 8],
@@ -373,6 +550,36 @@ console.log(
               console.warn("Could not sanitize stylesheet:", error);
             }
           });
+          // Sanitize computed styles on every cloned element.
+              const clonedElements = clonedDocument.querySelectorAll("*");
+
+              clonedElements.forEach((node) => {
+                const computedStyle =
+                  clonedDocument.defaultView.getComputedStyle(node);
+
+                for (let i = 0; i < computedStyle.length; i++) {
+                  const property = computedStyle[i];
+                  const value = computedStyle.getPropertyValue(property);
+
+                  if (/\b(lab|lch|oklab|oklch|color)\(/i.test(value)) {
+                    let fallback = "#555555";
+
+                    if (property.includes("background-image")) {
+                      fallback = "none";
+                    } else if (property.includes("background")) {
+                      fallback = "#ffffff";
+                    } else if (property.includes("border")) {
+                      fallback = "#d1d5db";
+                    }
+
+                    node.style.setProperty(
+                      property,
+                      fallback,
+                      "important"
+                    );
+                  }
+                }
+              });
         },
       },
 
@@ -1454,8 +1661,34 @@ console.log(
                     return String(value);
                   };
 
-                  const studentAnswer = formatAnswer(question.studentAnswer);
-                  const correctAnswer = formatAnswer(question.correctAnswer);
+                 const studentAnswer = formatAnswer(question.studentAnswer);
+
+                  const correctAnswers = [
+                    question.correctAnswer,
+                    ...(Array.isArray(question.acceptedAnswers)
+                      ? question.acceptedAnswers
+                      : []),
+                  ]
+                    .filter(
+                      (answer) =>
+                        answer !== undefined &&
+                        answer !== null &&
+                        answer !== ""
+                    )
+                    .map((answer) => formatAnswer(answer).trim())
+                    .filter(Boolean);
+
+                  const uniqueCorrectAnswers = [
+                    ...new Map(
+                      correctAnswers.map((answer) => [
+                        answer.toLowerCase(),
+                        answer,
+                      ])
+                    ).values(),
+                  ];
+
+                  const correctAnswer =
+                    uniqueCorrectAnswers.join(" / ") || "Not available";
 
                   const images = Array.isArray(question.images)
                     ? question.images
@@ -1465,15 +1698,19 @@ console.log(
 
                   return (
                     <div
-                      key={question.questionId || question._id || index}
-                      className="overflow-hidden rounded-xl border border-gray-200"
-                    >
+                        key={question.questionId || question._id || index}
+                        className="overflow-hidden rounded-lg border border-gray-200"
+                        style={{
+                          breakInside: "avoid",
+                          pageBreakInside: "avoid",
+                        }}
+                      >
                       {/* Question Header */}
                       <div className="flex flex-wrap items-center justify-between gap-3 bg-gray-50 px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#680000] text-sm font-bold text-white">
-                            {index + 1}
-                          </span>
+                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#680000] text-sm font-bold leading-none text-white">
+                              {index + 1}
+                            </span>
 
                           <span className="font-semibold text-gray-700">
                             Question {index + 1}
@@ -1481,16 +1718,33 @@ console.log(
                         </div>
 
                         <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${
-                            question.manualReview
-                              ? "bg-yellow-100 text-yellow-800"
-                              : question.isCorrect
-                                ? "bg-green-100 text-green-700"
-                                : question.isAnswered
-                                  ? "bg-red-100 text-red-700"
-                                  : "bg-gray-200 text-gray-600"
-                          }`}
-                        >
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          padding: "5px 12px",
+                          borderRadius: "9999px",
+                          fontSize: "11px",
+                          fontWeight: "700",
+                          lineHeight: "16px",
+                          whiteSpace: "nowrap",
+                          verticalAlign: "middle",
+                          backgroundColor: question.manualReview
+                            ? "#fef3c7"
+                            : question.isCorrect
+                              ? "#dcfce7"
+                              : question.isAnswered
+                                ? "#fee2e2"
+                                : "#e5e7eb",
+                          color: question.manualReview
+                            ? "#92400e"
+                            : question.isCorrect
+                              ? "#15803d"
+                              : question.isAnswered
+                                ? "#b91c1c"
+                                : "#4b5563",
+                        }}
+                      >
                           {question.manualReview
                             ? "Pending Manual Review"
                             : question.isCorrect
@@ -1514,8 +1768,9 @@ console.log(
                         />
 
                         {/* Question Images */}
-                        {images.length > 0 && (
-                          <div className="flex flex-wrap gap-3">
+                       {images.length > 0 &&
+                        !/<img\b/i.test(question.content || "") && (
+                        <div className="flex flex-wrap gap-3">
                             {images.map((image, imageIndex) => {
                               const imageUrl =
                                 typeof image === "string"
@@ -1572,14 +1827,20 @@ console.log(
                                   }`}
                                 >
                                   <div className="flex items-start gap-3">
-                                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-700">
+                                   <span
+                                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold leading-none"
+                                      style={{
+                                        backgroundColor: "#f3f4f6",
+                                        color: "#374151",
+                                      }}
+                                    >
                                       {String.fromCharCode(65 + optionIndex)}
                                     </span>
 
                                     <div className="min-w-0 flex-1">
                                       <RichText
                                         className="text-sm text-gray-700 [&_p]:mb-1 [&_strong]:font-bold [&_ul]:ml-5 [&_ul]:list-disc [&_ol]:ml-5 [&_ol]:list-decimal"
-                                        content={option.optionText}
+                                        content={optionText}
                                         />
 
                                       {optionImage && (
@@ -1603,26 +1864,30 @@ console.log(
                           </div>
                         </div>
 
-                        {/* Student Answer and Correct Answer */}
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
-                            <p className="text-xs font-bold uppercase text-blue-700">
-                              Student&apos;s Answer
-                            </p>
-                            <p className="mt-2 text-sm font-semibold text-gray-800">
-                              {studentAnswer}
-                            </p>
-                          </div>
+                       {/* Student Answer and Correct Answer */}
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
+                          <p className="text-xs font-bold uppercase text-blue-700">
+                            Student&apos;s Answer
+                          </p>
 
-                          <div className="rounded-lg border border-green-200 bg-green-50 p-3">
-                            <p className="text-xs font-bold uppercase text-green-700">
-                              Correct Answer
-                            </p>
-                            <p className="mt-2 text-sm font-semibold text-gray-800">
-                              {correctAnswer}
-                            </p>
-                          </div>
+                          <UniversalContentRenderer
+                            content={studentAnswer}
+                            className="mt-2 break-words text-sm font-semibold text-gray-800"
+                          />
                         </div>
+
+                        <div className="rounded-lg border border-green-200 bg-green-50 p-3">
+                          <p className="text-xs font-bold uppercase text-green-700">
+                            Correct Answer
+                          </p>
+
+                          <UniversalContentRenderer
+                            content={correctAnswer}
+                            className="mt-2 break-words text-sm font-semibold text-gray-800"
+                          />
+                        </div>
+                      </div>
 
                         {/* Explanation */}
                         {question.explanation && (
@@ -1708,30 +1973,57 @@ console.log(
     </div>
 
     {/* Student Details */}
-    <div className="mb-6 grid grid-cols-2 gap-3 rounded-lg border border-gray-300 p-4 text-sm">
-      <p>
-        <strong>Student Name:</strong>{" "}
+    {/* Student Details */}
+<div
+  className="mb-6 overflow-hidden rounded-lg border"
+  style={{ borderColor: "#e5e7eb" }}
+>
+  <div
+    className="px-4 py-3 font-bold text-white"
+    style={{ backgroundColor: "#680000" }}
+  >
+    Student Information
+  </div>
+
+  <div className="grid grid-cols-2 gap-x-6 gap-y-4 p-4 text-xs">
+    <div>
+      <p className="mb-1 font-semibold text-gray-500">Student Name</p>
+      <p className="font-bold text-gray-800">
         {selectedResult.student?.fullName || "N/A"}
       </p>
-      <p>
-        <strong>Student ID:</strong>{" "}
+    </div>
+
+    <div>
+      <p className="mb-1 font-semibold text-gray-500">Student ID</p>
+      <p className="font-bold text-gray-800">
         {selectedResult.student?.studentId || "N/A"}
       </p>
-      <p>
-        <strong>Class:</strong>{" "}
+    </div>
+
+    <div>
+      <p className="mb-1 font-semibold text-gray-500">Class</p>
+      <p className="font-bold text-gray-800">
         {selectedResult.student?.class?.name ||
           selectedResult.student?.className ||
           "N/A"}
       </p>
-      <p>
-        <strong>Academic Session:</strong>{" "}
+    </div>
+
+    <div>
+      <p className="mb-1 font-semibold text-gray-500">Academic Session</p>
+      <p className="font-bold text-gray-800">
         {selectedResult.examination?.examinationSession || "N/A"}
       </p>
-      <p className="col-span-2">
-        <strong>Examination:</strong>{" "}
+    </div>
+
+    <div className="col-span-2">
+      <p className="mb-1 font-semibold text-gray-500">Examination</p>
+      <p className="font-bold text-gray-800">
         {selectedResult.examination?.title || "N/A"}
       </p>
     </div>
+  </div>
+</div>
 
     {/* Question Snapshots */}
     <h3 className="mb-4 border-b border-gray-300 pb-2 text-base font-bold text-[#680000]">
@@ -1741,27 +2033,108 @@ console.log(
     <div className="space-y-2">
       {(selectedAttempt.reviewSnapshot || []).map((question, index) => (
         <div
-          key={question.originalQuestionId || index}
-          className="break-inside-avoid rounded-lg border border-gray-300 p-4"
-        >
-          <div className="mb-3 flex items-start justify-between gap-3">
-            <p className="text-sm font-bold">
-              Question {question.questionNumber || index + 1}
-            </p>
+  key={question.originalQuestionId || index}
+  className="mb-3 overflow-hidden rounded-lg border border-gray-200"
+  style={{
+    breakInside: "avoid",
+    pageBreakInside: "avoid",
+    borderColor: "#e5e7eb",
+  }}
+>
+  <div
+    className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+    style={{
+      backgroundColor: "#f9fafb",
+      borderBottom: "1px solid #e5e7eb",
+    }}
+  >
+    <span className="text-sm font-bold text-gray-800">
+      Question {question.questionNumber || index + 1}
+    </span>
 
-            <span className="text-xs font-semibold">
-              {question.isCorrect ? "Correct" : "Incorrect"} ·{" "}
-              {question.marksAwarded ?? 0}/
-              {question.marksAvailable ?? 0} marks
-            </span>
-          </div>
+    <div className="flex flex-wrap items-center gap-2">
+                <svg
+            width={
+              question.manualReview
+                ? 150
+                : question.isCorrect
+                  ? 66
+                  : question.isAnswered
+                    ? 76
+                    : 82
+            }
+            height="28"
+            viewBox={`0 0 ${
+              question.manualReview
+                ? 150
+                : question.isCorrect
+                  ? 66
+                  : question.isAnswered
+                    ? 76
+                    : 82
+            } 28`}
+            xmlns="http://www.w3.org/2000/svg"
+            style={{
+              display: "block",
+              flexShrink: 0,
+            }}
+          >
+            <rect
+              x="0"
+              y="0"
+              width="100%"
+              height="28"
+              rx="6"
+              fill={
+                question.manualReview
+                  ? "#fef3c7"
+                  : question.isCorrect
+                    ? "#dcfce7"
+                    : question.isAnswered
+                      ? "#fee2e2"
+                      : "#e5e7eb"
+              }
+            />
+            <text
+              x="50%"
+              y="14"
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize="11"
+              fontWeight="700"
+              fill={
+                question.manualReview
+                  ? "#92400e"
+                  : question.isCorrect
+                    ? "#15803d"
+                    : question.isAnswered
+                      ? "#b91c1c"
+                      : "#4b5563"
+              }
+            >
+              {question.manualReview
+                ? "Pending Manual Review"
+                : question.isCorrect
+                  ? "Correct"
+                  : question.isAnswered
+                    ? "Incorrect"
+                    : "Unanswered"}
+            </text>
+          </svg>
+      <span className="text-xs font-bold text-gray-600">
+        {question.marksAwarded ?? 0}/
+        {question.marksAvailable ?? 0} marks
+      </span>
+    </div>
+  </div>
 
-          <div className="mb-3 text-sm">
+          <div className="mb-4 text-sm leading-6 [&_p]:mb-3 [&_img]:mt-4 [&_img]:mb-4 [&_img]:block [&_img]:max-w-full [&_img]:h-auto">
             <RichText content={question.content} />
           </div>
 
-          {question.images?.length > 0 && (
-            <div className="mb-3 flex flex-wrap gap-3">
+          {question.images?.length > 0 &&
+          !/<img\b/i.test(question.content || "") && (
+          <div className="mb-3 flex flex-wrap gap-3">
               {question.images.map((image, imageIndex) => (
                 <img
                   key={imageIndex}
@@ -1774,78 +2147,255 @@ console.log(
           )}
 
           {question.options?.length > 0 && (
-            <div className="mb-3 space-y-2">
-              {question.options.map((option, optionIndex) => (
-                <div
-                  key={option._id || optionIndex}
-                  className="rounded border border-gray-200 px-3 py-2 text-xs"
-                >
-                  <strong>
-                    {String.fromCharCode(65 + optionIndex)}.
-                  </strong>{" "}
-                  <RichText
-                    content={
-                      option.optionText ||
-                      option.text ||
-                      option.content ||
-                      option.value ||
-                      option.label ||
-                      ""
-                    }
-                  />
-                  {option.image && (
-                    <img
-                      src={option.image.url || option.image}
-                      alt={`Option ${optionIndex + 1}`}
-                      className="mt-2 max-h-24 object-contain"
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+  <div className="mb-4 space-y-2">
+    {question.options.map((option, optionIndex) => {
+      const optionText =
+        typeof option === "object"
+          ? option.optionText ||
+            option.text ||
+            option.content ||
+            option.value ||
+            option.label ||
+            ""
+          : option;
 
-          <div className="space-y-2 border-t border-gray-200 pt-3 text-xs">
-            <p>
-              <strong>Student&apos;s Answer:</strong>{" "}
-              {formatAnswer(question.studentAnswer)}
-            </p>
-            <p>
-              <strong>Correct Answer:</strong>{" "}
-              {formatAnswer(question.correctAnswer)}
-            </p>
+      const optionLetter = String.fromCharCode(65 + optionIndex);
 
-            {question.explanation && (
-              <div>
-                <strong>Explanation:</strong>
-                <div className="mt-1">
-                  <RichText content={question.explanation} />
-                </div>
-              </div>
+      const studentAnswer = formatAnswer(question.studentAnswer).trim().toLowerCase();
+      const correctAnswer = formatAnswer(question.correctAnswer).trim().toLowerCase();
+      const currentOption = formatAnswer(optionText).trim().toLowerCase();
+
+      const isSelected =
+        studentAnswer === currentOption ||
+        studentAnswer === optionLetter.toLowerCase();
+
+      const isCorrectOption =
+        correctAnswer === currentOption ||
+        correctAnswer === optionLetter.toLowerCase();
+
+      const optionImage =
+        typeof option === "object"
+          ? option.image?.url ||
+            option.image?.src ||
+            (typeof option.image === "string" ? option.image : null)
+          : null;
+
+      return (
+        <div
+          key={option._id || optionIndex}
+          className="flex items-start gap-3 rounded-lg border px-3 py-3"
+          style={{
+            borderColor: isCorrectOption
+              ? "#86efac"
+              : isSelected
+                ? "#93c5fd"
+                : "#e5e7eb",
+            backgroundColor: isCorrectOption
+              ? "#f0fdf4"
+              : isSelected
+                ? "#eff6ff"
+                : "#ffffff",
+            breakInside: "avoid",
+            pageBreakInside: "avoid",
+          }}
+        >
+          <svg
+              width="28"
+              height="28"
+              viewBox="0 0 28 28"
+              xmlns="http://www.w3.org/2000/svg"
+              style={{
+                display: "block",
+                width: "28px",
+                height: "28px",
+                minWidth: "28px",
+                flexShrink: 0,
+              }}
+            >
+              <circle
+                cx="14"
+                cy="14"
+                r="14"
+                fill={
+                  isCorrectOption
+                    ? "#16a34a"
+                    : isSelected
+                      ? "#2563eb"
+                      : "#e5e7eb"
+                }
+              />
+              <text
+                x="14"
+                y="14"
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize="12"
+                fontWeight="700"
+                fill={
+                  isCorrectOption || isSelected
+                    ? "#ffffff"
+                    : "#374151"
+                }
+              >
+                {optionLetter}
+              </text>
+            </svg>
+
+          <div className="min-w-0 flex-1 text-xs leading-5">
+            <RichText content={optionText} />
+
+            {optionImage && (
+              <img
+                src={optionImage}
+                alt={`Option ${optionIndex + 1}`}
+                className="mt-2 max-h-24 max-w-full object-contain"
+              />
             )}
           </div>
+
+          {(isCorrectOption || isSelected) && (
+            <span
+              className="shrink-0 text-[10px] font-bold"
+              style={{
+                color: isCorrectOption ? "#15803d" : "#1d4ed8",
+              }}
+            >
+              {isCorrectOption && isSelected
+                ? "Correct Answer"
+                : isCorrectOption
+                  ? "Correct"
+                  : "Your Answer"}
+            </span>
+          )}
+        </div>
+      );
+    })}
+  </div>
+)}
+          <div className="space-y-3 border-t border-gray-200 pt-4 text-xs">
+  <div
+    className="rounded-lg border p-3"
+    style={{
+      borderColor: "#bfdbfe",
+      backgroundColor: "#eff6ff",
+    }}
+  >
+    <p className="mb-1 font-bold text-blue-800">
+      Student&apos;s Answer
+    </p>
+    <UniversalContentRenderer
+        content={formatAnswer(question.studentAnswer)}
+        className="leading-5 text-gray-800"
+      />
+  </div>
+
+  <div
+    className="rounded-lg border p-3"
+    style={{
+      borderColor: "#bbf7d0",
+      backgroundColor: "#f0fdf4",
+    }}
+  >
+    <p className="mb-1 font-bold text-green-800">
+      Correct Answer
+    </p>
+    <UniversalContentRenderer
+  className="leading-5 text-gray-800"
+  content={(() => {
+    const correctAnswers = [
+      question.correctAnswer,
+      ...(Array.isArray(question.acceptedAnswers)
+        ? question.acceptedAnswers
+        : []),
+    ]
+      .filter(
+        (answer) =>
+          answer !== undefined &&
+          answer !== null &&
+          answer !== ""
+      )
+      .map((answer) => formatAnswer(answer).trim())
+      .filter(Boolean);
+
+    const uniqueCorrectAnswers = [
+      ...new Map(
+        correctAnswers.map((answer) => [
+          answer.toLowerCase(),
+          answer,
+        ])
+      ).values(),
+    ];
+
+    return uniqueCorrectAnswers.join(" / ") || "Not available";
+  })()}
+/>
+  </div>
+
+  {question.explanation && (
+    <div
+      className="rounded-lg border p-3"
+      style={{
+        borderColor: "#bfdbfe",
+        backgroundColor: "#eff6ff",
+      }}
+    >
+      <p className="mb-1 font-bold text-blue-800">
+        Explanation
+      </p>
+      <RichText
+        className="leading-5 text-gray-700"
+        content={question.explanation}
+      />
+    </div>
+  )}
+</div>
         </div>
       ))}
     </div>
 
     {/* Final Score */}
-    <div className="mt-8 border-t-4 border-[#680000] bg-red-50 p-5 text-center">
-      <h3 className="text-base font-bold uppercase text-[#680000]">
-        Examination Summary
-      </h3>
+<div
+  className="mt-8 overflow-hidden rounded-xl border"
+  style={{ borderColor: "#fecaca" }}
+>
+  <div
+    className="px-5 py-3 text-center text-sm font-bold uppercase tracking-wider text-white"
+    style={{ backgroundColor: "#680000" }}
+  >
+    Examination Summary
+  </div>
 
-      <p className="mt-3 text-sm">
-        Total Score:{" "}
-        <strong>
-          {selectedAttempt.score ?? 0} /{" "}
-          {selectedAttempt.totalPossibleMarks ?? 0}
-        </strong>
+  <div
+    className="grid grid-cols-2 gap-4 p-5 text-center"
+    style={{ backgroundColor: "#fff7f7" }}
+  >
+    <div>
+      <p className="mb-2 text-xs font-semibold uppercase text-gray-500">
+        Total Score
       </p>
+      <p className="text-xl font-extrabold text-gray-800">
+        {selectedAttempt.score ?? 0} /{" "}
+        {selectedAttempt.totalPossibleMarks ?? 0}
+      </p>
+    </div>
 
-      <p className="mt-1 text-lg font-extrabold text-[#680000]">
+    <div>
+      <p className="mb-2 text-xs font-semibold uppercase text-gray-500">
+        Percentage
+      </p>
+      <p className="text-2xl font-extrabold text-[#680000]">
         {Number(selectedAttempt.percentage || 0).toFixed(2)}%
       </p>
     </div>
+  </div>
+
+  <div
+    className="px-4 py-2 text-center text-[10px] font-semibold text-gray-600"
+    style={{ backgroundColor: "#fef2f2" }}
+  >
+    St. Peter Catholic College · For Faith • Knowledge • Service
+  </div>
+</div>
   </div>
 )}
 
@@ -2152,8 +2702,33 @@ console.log(
                   };
 
                   const studentAnswer = formatAnswer(question.studentAnswer);
-                  const correctAnswer = formatAnswer(question.correctAnswer);
 
+                  const correctAnswers = [
+                    question.correctAnswer,
+                    ...(Array.isArray(question.acceptedAnswers)
+                      ? question.acceptedAnswers
+                      : []),
+                  ]
+                    .filter(
+                      (answer) =>
+                        answer !== undefined &&
+                        answer !== null &&
+                        answer !== ""
+                    )
+                    .map((answer) => formatAnswer(answer).trim())
+                    .filter(Boolean);
+
+                  const uniqueCorrectAnswers = [
+                    ...new Map(
+                      correctAnswers.map((answer) => [
+                        answer.toLowerCase(),
+                        answer,
+                      ])
+                    ).values(),
+                  ];
+
+                  const correctAnswer =
+                    uniqueCorrectAnswers.join(" / ") || "Not available";
                   const images = Array.isArray(question.images)
                     ? question.images
                     : question.images
@@ -2162,38 +2737,89 @@ console.log(
 
                   return (
                     <div
-                      key={question.questionId || question._id || index}
-                      className="overflow-hidden rounded-lg border border-gray-200"
-                    >
+                        key={question.questionId || question._id || index}
+                        className="overflow-hidden rounded-lg border border-gray-200"
+                        style={{
+                          breakInside: "avoid",
+                          pageBreakInside: "avoid",
+                        }}
+                      >
                       <div className="flex flex-wrap items-center justify-between gap-2 bg-gray-50 px-4 py-3">
                         <span className="font-bold text-gray-700">
                           Question {question.questionNumber || index + 1}
                         </span>
 
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${
-                            question.manualReview
-                              ? "bg-yellow-100 text-yellow-800"
+                        <svg
+                            width={question.manualReview
+                              ? 150
                               : question.isCorrect
-                                ? "bg-green-100 text-green-700"
+                                ? 66
                                 : question.isAnswered
-                                  ? "bg-red-100 text-red-700"
-                                  : "bg-gray-200 text-gray-600"
-                          }`}
-                        >
-                          {question.manualReview
-                            ? "Pending Manual Review"
-                            : question.isCorrect
-                              ? "Correct"
-                              : question.isAnswered
-                                ? "Incorrect"
-                                : "Unanswered"}
-                        </span>
+                                  ? 76
+                                  : 82}
+                            height="28"
+                            viewBox={`0 0 ${
+                              question.manualReview
+                                ? 150
+                                : question.isCorrect
+                                  ? 66
+                                  : question.isAnswered
+                                    ? 76
+                                    : 82
+                            } 28`}
+                            xmlns="http://www.w3.org/2000/svg"
+                            style={{
+                              display: "block",
+                              flexShrink: 0,
+                            }}
+                          >
+                            <rect
+                              x="0"
+                              y="0"
+                              width="100%"
+                              height="28"
+                              rx="6"
+                              fill={
+                                question.manualReview
+                                  ? "#fef3c7"
+                                  : question.isCorrect
+                                    ? "#dcfce7"
+                                    : question.isAnswered
+                                      ? "#fee2e2"
+                                      : "#e5e7eb"
+                              }
+                            />
+                            <text
+                              x="50%"
+                              y="14"
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fontSize="11"
+                              fontWeight="700"
+                              fill={
+                                question.manualReview
+                                  ? "#92400e"
+                                  : question.isCorrect
+                                    ? "#15803d"
+                                    : question.isAnswered
+                                      ? "#b91c1c"
+                                      : "#4b5563"
+                              }
+                            >
+                              {question.manualReview
+                                ? "Pending Manual Review"
+                                : question.isCorrect
+                                  ? "Correct"
+                                  : question.isAnswered
+                                    ? "Incorrect"
+                                    : "Unanswered"}
+                            </text>
+                          </svg>
                       </div>
 
                       <div className="space-y-4 p-4">
                         <RichText
-                          className="text-sm leading-7 text-gray-800"
+                          className="mb-4 text-sm leading-6 text-gray-800 [&_p]:mb-3 [&_img]:mt-4 [&_img]:mb-4 [&_img]:block [&_img]:max-w-full [&_img]:h-auto"
                           content={
                             question.content ||
                             question.questionText ||
@@ -2202,7 +2828,8 @@ console.log(
                           }
                         />
 
-                        {images.length > 0 && (
+                       {images.length > 0 &&
+                          !/<img\b/i.test(question.content || "") && (
                           <div className="flex flex-wrap gap-3">
                             {images.map((image, imageIndex) => {
                               const imageUrl =
@@ -2245,10 +2872,11 @@ console.log(
                                   studentAnswer.trim().toLowerCase() ===
                                     optionText.trim().toLowerCase();
 
-                                const isCorrectOption =
-                                  correctAnswer !== "Not answered" &&
-                                  correctAnswer.trim().toLowerCase() ===
-                                    optionText.trim().toLowerCase();
+                               const isCorrectOption = uniqueCorrectAnswers.some(
+                                (answer) =>
+                                  answer.trim().toLowerCase() ===
+                                  optionText.trim().toLowerCase()
+                              );
 
                                 const optionImage =
                                   typeof option === "object"
@@ -2271,9 +2899,37 @@ console.log(
                                     }`}
                                   >
                                     <div className="flex items-start gap-3">
-                                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-700">
-                                        {String.fromCharCode(65 + optionIndex)}
-                                      </span>
+                                     <svg
+                                        width="28"
+                                        height="28"
+                                        viewBox="0 0 28 28"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        style={{
+                                          display: "block",
+                                          width: "28px",
+                                          height: "28px",
+                                          minWidth: "28px",
+                                          flexShrink: 0,
+                                        }}
+                                      >
+                                        <circle
+                                          cx="14"
+                                          cy="14"
+                                          r="14"
+                                          fill="#f3f4f6"
+                                        />
+                                        <text
+                                          x="14"
+                                          y="14"
+                                          textAnchor="middle"
+                                          dominantBaseline="central"
+                                          fontSize="12"
+                                          fontWeight="700"
+                                          fill="#374151"
+                                        >
+                                          {String.fromCharCode(65 + optionIndex)}
+                                        </text>
+                                      </svg>
 
                                       <div className="min-w-0 flex-1">
                                         <RichText
@@ -2320,56 +2976,70 @@ console.log(
                           </div>
                         )}
 
-                        <div className="grid gap-3 rounded-lg bg-gray-50 p-3 sm:grid-cols-2">
-                          <div>
-                            <p className="text-xs font-bold uppercase text-gray-500">
-                              Student&apos;s Answer
-                            </p>
-                            <p className="mt-1 break-words text-sm font-semibold text-gray-800">
-                              {studentAnswer}
-                            </p>
-                          </div>
+                       <div className="grid gap-3 rounded-lg bg-gray-50 p-3 sm:grid-cols-2">
+  <div>
+    <p className="text-xs font-bold uppercase text-gray-500">
+      Student&apos;s Answer
+    </p>
+    <UniversalContentRenderer
+      content={studentAnswer}
+      className="break-words text-sm text-gray-800"
+    />
+  </div>
 
-                          <div>
-                            <p className="text-xs font-bold uppercase text-gray-500">
-                              Correct Answer
-                            </p>
-                            <p className="mt-1 break-words text-sm font-semibold text-green-700">
-                              {correctAnswer}
-                            </p>
-                          </div>
-                        </div>
+  <div>
+    <p className="text-xs font-bold uppercase text-gray-500">
+      Correct Answer
+    </p>
+    <UniversalContentRenderer
+      content={correctAnswer}
+      className="break-words text-sm text-gray-800"
+    />
+  </div>
+</div>
 
-                        <div className="flex flex-wrap justify-between gap-2 border-t border-gray-100 pt-3 text-xs text-gray-500">
-                          <span>
-                            Marks Awarded: {question.marksAwarded ?? 0} / {question.marksAvailable ?? 0}
-                          </span>
+{question.explanation && (
+  <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50 p-3">
+    <p className="mb-1 text-xs font-bold uppercase text-blue-800">
+      Explanation
+    </p>
+    <RichText
+      className="text-sm leading-6 text-gray-700"
+      content={question.explanation}
+    />
+  </div>
+)}
 
-                          <span>
-                            {question.manualReview
-                              ? "Awaiting manual marking"
-                              : question.isCorrect
-                                ? "Answer marked correct"
-                                : question.isAnswered
-                                  ? "Answer marked incorrect"
-                                  : "No answer submitted"}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="rounded-lg border border-dashed border-gray-300 p-4 text-sm text-gray-500">
-                No question snapshot is available for this assessment.
-              </p>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  ))}
+<div className="flex flex-wrap justify-between gap-2 border-t border-gray-100 pt-3 text-xs text-gray-500">
+  <span>
+    Marks Awarded: {question.marksAwarded ?? 0} / {question.marksAvailable ?? 0}
+  </span>
+
+  <span>
+    {question.manualReview
+      ? "Awaiting manual marking"
+      : question.isCorrect
+        ? "Answer marked correct"
+        : question.isAnswered
+          ? "Answer marked incorrect"
+          : "No answer submitted"}
+  </span>
+</div>
+</div>
+</div>
+);
+})}
+</div>
+) : (
+  <p className="rounded-lg border border-dashed border-gray-300 p-4 text-sm text-gray-500">
+    No question snapshot is available for this assessment.
+  </p>
+)}
+</div>
+);
+})}
+</div>
+))}
 </div>
 
              
