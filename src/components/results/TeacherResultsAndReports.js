@@ -1157,13 +1157,15 @@ export default function TeacherResultsAndReports({
                         </p>
                       </td>
 
-                      <td className="px-4 py-3 text-center font-semibold">
-                        {result.score ?? 0}
-                        <span className="font-normal text-gray-400">
-                          {" "}
-                          / {result.totalPossibleMarks ?? 0}
+                      <td className="px-4 py-3 text-center">
+                        <span className="font-bold text-gray-900">
+                            {result.score ?? 0}
                         </span>
-                      </td>
+                        <span className="font-medium text-gray-600">
+                            {" "}
+                            / {result.totalPossibleMarks ?? 0}
+                        </span>
+                        </td>
 
                       <td
                         className={`px-4 py-3 text-center font-bold ${getScoreColor(
