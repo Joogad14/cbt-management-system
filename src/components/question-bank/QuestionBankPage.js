@@ -331,7 +331,7 @@ const [activating, setActivating] = useState(false);
   const [questionType, setQuestionType] = useState("");
   const [difficulty, setDifficulty] = useState("");
   const [status, setStatus] = useState("");
-
+  
   const [showFilters, setShowFilters] = useState(false);
   const [showWordGuide, setShowWordGuide] = useState(false);
 
@@ -1324,14 +1324,6 @@ const [activating, setActivating] = useState(false);
                           <td className="px-5 py-4">
                             <div className="flex justify-end gap-2">
                               <Link
-                                href={`/admin/questions/${category === "COMMON_ENTRANCE" ? "common-entrance" : "school-students"}/${question._id}`}
-                                title="View"
-                                className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-600 transition hover:bg-gray-200"
-                              >
-                                <FaEye />
-                              </Link>
-
-                              <Link
                                 href={`/admin/questions/${category === "COMMON_ENTRANCE" ? "common-entrance" : "school-students"}/${question._id}/edit`}
                                 className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-[#a90000]"
                                 title="Edit Question"
@@ -1448,15 +1440,9 @@ const [activating, setActivating] = useState(false);
                         )}
 
                         <div className="flex gap-2">
-                          <Link
-                            href={`/admin/questions/school-students/${question._id}`}
-                            className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 text-gray-600"
-                          >
-                            <FaEye />
-                          </Link>
 
                           <Link
-                            href={`/admin/questions/school-students/${question._id}/edit`}
+                            href={`/admin/questions/${category === "COMMON_ENTRANCE" ? "common-entrance" : "school-students"}/${question._id}/edit`}
                             className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-[#a90000]"
                           >
                             <FaEdit />
