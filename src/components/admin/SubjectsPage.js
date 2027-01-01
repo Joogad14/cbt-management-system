@@ -1132,7 +1132,7 @@ export default function SubjectsPage({ category }) {
                       name="name"
                       value={editFormData.name}
                       onChange={handleEditInputChange}
-                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-600 outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                     />
                   </div>
 
@@ -1146,7 +1146,7 @@ export default function SubjectsPage({ category }) {
                       name="code"
                       value={editFormData.code}
                       onChange={handleEditInputChange}
-                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm uppercase outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-600 uppercase outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                     />
                   </div>
                 </div>
@@ -1223,7 +1223,7 @@ export default function SubjectsPage({ category }) {
                     value={editFormData.description}
                     onChange={handleEditInputChange}
                     rows="3"
-                    className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                    className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-600 outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                   />
                 </div>
 

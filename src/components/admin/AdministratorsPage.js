@@ -967,8 +967,8 @@ setCurrentAdmin(
                             "active",
                         })
                       }
-                      className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
-                    >
+                      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                     >
 
                       <option value="active">
                         Active
