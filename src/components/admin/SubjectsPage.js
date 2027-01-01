@@ -665,7 +665,7 @@ export default function SubjectsPage({ category }) {
                   {pageTitle}
                 </h1>
 
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-700">
                   {pageDescription}
                 </p>
               </div>
@@ -686,7 +686,7 @@ export default function SubjectsPage({ category }) {
         <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex flex-col gap-3 md:flex-row">
             <div className="relative flex-1">
-              <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+              <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-700" />
 
               <input
                 type="text"
@@ -695,7 +695,7 @@ export default function SubjectsPage({ category }) {
                   setSearch(event.target.value);
                 }}
                 placeholder="Search subjects by name, code or description..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-700 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-[#a90000]/10"
+                className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm font-medium text-slate-900 placeholder:text-slate-700 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
               />
             </div>
 
@@ -704,7 +704,7 @@ export default function SubjectsPage({ category }) {
               onChange={(event) => {
                 setStatus(event.target.value);
               }}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-[#a90000]/10"
+              className="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -719,23 +719,23 @@ export default function SubjectsPage({ category }) {
             <table className="min-w-[850px] w-full">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50">
-                  <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-700">
                     Subject
                   </th>
 
-                  <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-700">
                     Code
                   </th>
 
-                  <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-700">
                     Classes
                   </th>
 
-                  <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wider text-slate-700">
                     Status
                   </th>
 
-                  <th className="px-5 py-4 text-right text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <th className="px-5 py-4 text-right text-xs font-bold uppercase tracking-wider text-slate-700">
                     Actions
                   </th>
                 </tr>
@@ -750,7 +750,7 @@ export default function SubjectsPage({ category }) {
                     >
                       <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-[#a90000]" />
 
-                      <p className="mt-3 text-sm text-slate-500">
+                      <p className="mt-3 text-sm text-slate-700">
                         Loading subjects...
                       </p>
                     </td>
@@ -761,15 +761,15 @@ export default function SubjectsPage({ category }) {
                       colSpan="5"
                       className="px-5 py-14 text-center"
                     >
-                      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-700">
                         <FaBook />
                       </div>
 
-                      <h3 className="mt-4 text-base font-semibold text-slate-700">
+                      <h3 className="mt-4 text-base font-semibold text-slate-900">
                         No subjects found
                       </h3>
 
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="mt-1 text-sm text-slate-700">
                         {search
                           ? "Try adjusting your search."
                           : "Create your first subject to get started."}
@@ -795,7 +795,7 @@ export default function SubjectsPage({ category }) {
                             </p>
 
                             {subject.description && (
-                              <p className="mt-1 max-w-xs truncate text-xs text-slate-400">
+                              <p className="mt-1 max-w-xs truncate text-xs text-slate-700">
                                 {subject.description}
                               </p>
                             )}
@@ -805,7 +805,7 @@ export default function SubjectsPage({ category }) {
 
                       {/* CODE */}
                       <td className="px-5 py-4">
-                        <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold tracking-wide text-slate-600">
+                        <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold tracking-wide text-slate-700">
                           {subject.code}
                         </span>
                       </td>
@@ -813,9 +813,9 @@ export default function SubjectsPage({ category }) {
                       {/* CLASSES */}
                       <td className="px-5 py-4">
                         <div className="flex max-w-xs items-start gap-2">
-                          <FaUsers className="mt-1 shrink-0 text-slate-400" />
+                          <FaUsers className="mt-1 shrink-0 text-slate-700" />
 
-                          <span className="text-sm text-slate-600">
+                          <span className="text-sm text-slate-700">
                             {getClassNames(subject)}
                           </span>
                         </div>
@@ -845,7 +845,7 @@ export default function SubjectsPage({ category }) {
                                 : subject._id
                             );
                           }}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-[#a90000]"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 hover:text-[#a90000]"
                           aria-label="Subject actions"
                         >
                           <FaEllipsisV />
@@ -858,7 +858,7 @@ export default function SubjectsPage({ category }) {
                               onClick={() => {
                                 openEditModal(subject);
                               }}
-                              className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-700 transition hover:bg-red-50 hover:text-[#a90000]"
+                              className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-900 transition hover:bg-red-50 hover:text-[#a90000]"
                               >
                               <FaEdit className="text-[#a90000]" />
                               Edit Subject
@@ -886,9 +886,9 @@ export default function SubjectsPage({ category }) {
 
           {!loading && (
             <div className="border-t border-slate-200 px-5 py-4">
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-700">
                 Showing{" "}
-                <span className="font-semibold text-slate-700">
+                <span className="font-semibold text-slate-900">
                   {subjects.length}
                 </span>{" "}
                 {subjects.length === 1
@@ -912,7 +912,7 @@ export default function SubjectsPage({ category }) {
                     Add New Subject
                   </h2>
 
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-700">
                     Create a subject and assign it to classes.
                   </p>
                 </div>
@@ -920,7 +920,7 @@ export default function SubjectsPage({ category }) {
                 <button
                   type="button"
                   onClick={closeAddModal}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
                 >
                   <FaTimes />
                 </button>
@@ -932,7 +932,7 @@ export default function SubjectsPage({ category }) {
               >
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    <label className="mb-2 block text-sm font-semibold text-slate-900">
                       Subject Name
                     </label>
 
@@ -942,12 +942,12 @@ export default function SubjectsPage({ category }) {
                       value={formData.name}
                       onChange={handleInputChange}
                       placeholder="e.g. Mathematics"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-700 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    <label className="mb-2 block text-sm font-semibold text-slate-900">
                       Subject Code
                     </label>
 
@@ -957,17 +957,17 @@ export default function SubjectsPage({ category }) {
                       value={formData.code}
                       onChange={handleInputChange}
                       placeholder="e.g. MATH"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm uppercase outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium uppercase text-slate-900 placeholder:text-slate-700 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                     />
                   </div>
                 </div>
 
                 <div className="mt-5">
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-900">
                     Category
                   </label>
 
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-600">
+                  <div className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800">
                     {isSchoolStudents
                       ? "School Students"
                       : "Common Entrance"}
@@ -975,22 +975,22 @@ export default function SubjectsPage({ category }) {
                 </div>
 
                 <div className="mt-5">
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-900">
                     Assign Classes
                   </label>
 
                   <div className="rounded-xl border border-slate-200 p-3">
                     {classesLoading ? (
-                      <div className="py-5 text-center text-sm text-slate-500">
+                      <div className="py-5 text-center text-sm text-slate-700">
                         Loading classes...
                       </div>
                     ) : availableClasses.length === 0 ? (
                       <div className="py-5 text-center">
-                        <p className="text-sm font-medium text-slate-600">
+                        <p className="text-sm font-medium text-slate-700">
                           No active classes found.
                         </p>
 
-                        <p className="mt-1 text-xs text-slate-400">
+                        <p className="mt-1 text-xs text-slate-700">
                           Create a class first before assigning subjects.
                         </p>
                       </div>
@@ -1015,11 +1015,11 @@ export default function SubjectsPage({ category }) {
                             />
 
                             <div>
-                              <p className="text-sm font-semibold text-slate-700">
+                              <p className="text-sm font-semibold text-slate-900">
                                 {classItem.name}
                               </p>
 
-                              <p className="text-xs text-slate-400">
+                              <p className="text-xs font-medium text-slate-700">
                                 {classItem.code}
                               </p>
                             </div>
@@ -1031,7 +1031,7 @@ export default function SubjectsPage({ category }) {
                 </div>
 
                 <div className="mt-5">
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-900">
                     Description
                   </label>
 
@@ -1041,7 +1041,7 @@ export default function SubjectsPage({ category }) {
                     onChange={handleInputChange}
                     rows="3"
                     placeholder="Brief description of the subject..."
-                    className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                    className="w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-700 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                   />
                 </div>
 
@@ -1059,7 +1059,7 @@ export default function SubjectsPage({ category }) {
                       className="h-4 w-4 accent-[#a90000]"
                     />
 
-                    <span className="text-sm font-semibold text-slate-700">
+                    <span className="text-sm font-semibold text-slate-900">
                       Subject is active
                     </span>
                   </label>
@@ -1070,7 +1070,7 @@ export default function SubjectsPage({ category }) {
                     type="button"
                     onClick={closeAddModal}
                     disabled={submitting}
-                    className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -1103,7 +1103,7 @@ export default function SubjectsPage({ category }) {
                     Edit Subject
                   </h2>
 
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-700">
                     Update the subject information and class assignments.
                   </p>
                 </div>
@@ -1111,7 +1111,7 @@ export default function SubjectsPage({ category }) {
                 <button
                   type="button"
                   onClick={closeEditModal}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
                 >
                   <FaTimes />
                 </button>
@@ -1123,7 +1123,7 @@ export default function SubjectsPage({ category }) {
               >
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    <label className="mb-2 block text-sm font-semibold text-slate-900">
                       Subject Name
                     </label>
 
@@ -1137,7 +1137,7 @@ export default function SubjectsPage({ category }) {
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    <label className="mb-2 block text-sm font-semibold text-slate-900">
                       Subject Code
                     </label>
 
@@ -1152,11 +1152,11 @@ export default function SubjectsPage({ category }) {
                 </div>
 
                 <div className="mt-5">
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-900">
                     Category
                   </label>
 
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-600">
+                  <div className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800">
                     {isSchoolStudents
                       ? "School Students"
                       : "Common Entrance"}
@@ -1164,17 +1164,17 @@ export default function SubjectsPage({ category }) {
                 </div>
 
                 <div className="mt-5">
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-900">
                     Assign Classes
                   </label>
 
                   <div className="rounded-xl border border-slate-200 p-3">
                     {classesLoading ? (
-                      <div className="py-5 text-center text-sm text-slate-500">
+                      <div className="py-5 text-center text-sm text-slate-700">
                         Loading classes...
                       </div>
                     ) : availableClasses.length === 0 ? (
-                      <div className="py-5 text-center text-sm text-slate-500">
+                      <div className="py-5 text-center text-sm text-slate-700">
                         No active classes found.
                       </div>
                     ) : (
@@ -1198,11 +1198,11 @@ export default function SubjectsPage({ category }) {
                             />
 
                             <div>
-                              <p className="text-sm font-semibold text-slate-700">
+                              <p className="text-sm font-semibold text-slate-900">
                                 {classItem.name}
                               </p>
 
-                              <p className="text-xs text-slate-400">
+                              <p className="text-xs font-medium text-slate-700">
                                 {classItem.code}
                               </p>
                             </div>
@@ -1214,7 +1214,7 @@ export default function SubjectsPage({ category }) {
                 </div>
 
                 <div className="mt-5">
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-900">
                     Description
                   </label>
 
@@ -1241,7 +1241,7 @@ export default function SubjectsPage({ category }) {
                       className="h-4 w-4 accent-[#a90000]"
                     />
 
-                    <span className="text-sm font-semibold text-slate-700">
+                    <span className="text-sm font-semibold text-slate-900">
                       Subject is active
                     </span>
                   </label>
@@ -1252,7 +1252,7 @@ export default function SubjectsPage({ category }) {
                     type="button"
                     onClick={closeEditModal}
                     disabled={submitting}
-                    className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -1287,7 +1287,7 @@ export default function SubjectsPage({ category }) {
                 Delete Subject
               </h2>
 
-              <p className="mt-2 text-sm leading-6 text-slate-500">
+              <p className="mt-2 text-sm leading-6 text-slate-700">
                 Are you sure you want to delete{" "}
                 <span className="font-bold text-slate-800">
                   &quot;
@@ -1306,7 +1306,7 @@ export default function SubjectsPage({ category }) {
                   type="button"
                   onClick={closeDeleteModal}
                   disabled={deleting}
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Cancel
                 </button>

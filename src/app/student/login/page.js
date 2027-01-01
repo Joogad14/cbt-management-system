@@ -251,7 +251,7 @@ const handleSubmit = async (event) => {
               CBT Examination Login
             </h3>
 
-            <p className="mt-2 text-sm text-slate-500 sm:text-base">
+            <p className="mt-2 text-sm text-slate-700 sm:text-base">
               Enter your details to access your examination.
             </p>
           </div>
@@ -263,7 +263,7 @@ const handleSubmit = async (event) => {
               <div>
                 <label
                   htmlFor="studentType"
-                  className="mb-2 block text-sm font-bold text-slate-700"
+                  className="mb-2 block text-sm font-bold text-slate-900"
                 >
                   Student Type
                 </label>
@@ -280,7 +280,7 @@ const handleSubmit = async (event) => {
                       setExaminationId("");
                       setLoadingExaminations(true);
                     }}
-                    className="h-14 w-full appearance-none rounded-xl border border-slate-300 bg-white pl-12 pr-12 text-sm text-slate-700 outline-none transition focus:border-[#a90000] focus:ring-4 focus:ring-red-100"
+                    className="h-14 w-full appearance-none rounded-xl border border-slate-300 bg-white pl-12 pr-12 text-sm text-slate-900 outline-none transition focus:border-[#a90000] focus:ring-4 focus:ring-red-100"
                   >
                     <option value="" disabled>
                       Select Student Type
@@ -295,7 +295,7 @@ const handleSubmit = async (event) => {
                     </option>
                   </select>
 
-                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-500">
+                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-700">
                     ▼
                   </span>
                 </div>
@@ -306,7 +306,7 @@ const handleSubmit = async (event) => {
           <div>
             <label
               htmlFor="examinationId"
-              className="mb-2 block text-sm font-bold text-slate-700"
+              className="mb-2 block text-sm font-bold text-slate-900"
             >
               Select Examination
             </label>
@@ -316,7 +316,7 @@ const handleSubmit = async (event) => {
               value={examinationId}
               onChange={(event) => setExaminationId(event.target.value)}
               disabled={!studentType || loadingExaminations}
-              className="h-14 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-700 outline-none transition focus:border-[#a90000] focus:ring-4 focus:ring-red-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+              className="h-14 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 outline-none transition focus:border-[#a90000] focus:ring-4 focus:ring-red-100 disabled:cursor-not-allowed disabled:bg-slate-100"
             >
               <option value="">
                 {!studentType
@@ -352,7 +352,7 @@ const handleSubmit = async (event) => {
               <div>
                 <label
                   htmlFor="studentId"
-                  className="mb-2 block text-sm font-bold text-slate-700"
+                  className="mb-2 block text-sm font-bold text-slate-900"
                 >
                   Student ID
                 </label>
@@ -367,7 +367,7 @@ const handleSubmit = async (event) => {
                     onChange={(event) => setStudentId(event.target.value)}
                     placeholder="Enter your Student ID"
                     autoComplete="username"
-                    className="h-14 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-4 text-sm text-slate-800 outline-none placeholder:text-slate-400 transition focus:border-[#a90000] focus:ring-4 focus:ring-red-100"
+                    className="h-14 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-4 text-sm text-slate-800 outline-none placeholder:text-slate-700 transition focus:border-[#a90000] focus:ring-4 focus:ring-red-100"
                   />
                 </div>
               </div>
@@ -376,7 +376,7 @@ const handleSubmit = async (event) => {
               <div>
                 <label
                   htmlFor="password"
-                  className="mb-2 block text-sm font-bold text-slate-700"
+                  className="mb-2 block text-sm font-bold text-slate-900"
                 >
                   {studentType === "COMMON_ENTRANCE"
                     ? "Candidate Password"
@@ -397,7 +397,7 @@ const handleSubmit = async (event) => {
                           : "Enter your Examination Password"
                       }
                     autoComplete="off"
-                    className="h-14 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-12 text-sm text-slate-800 outline-none placeholder:text-slate-400 transition focus:border-[#a90000] focus:ring-4 focus:ring-red-100"
+                    className="h-14 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-12 text-sm text-slate-800 outline-none placeholder:text-slate-700 transition focus:border-[#a90000] focus:ring-4 focus:ring-red-100"
                   />
 
                   <button
@@ -408,7 +408,7 @@ const handleSubmit = async (event) => {
                         ? "Hide password"
                         : "Show password"
                     }
-                    className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:text-[#a90000]"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-700 transition hover:text-[#a90000]"
                   >
                     {showPassword ? <FaEyeSlash /> : <FaEye />}
                   </button>
@@ -440,14 +440,14 @@ const handleSubmit = async (event) => {
           <div className="mt-7 flex items-center justify-center gap-3">
             <span className="h-px w-8 bg-slate-300" />
 
-            <p className="text-xs font-medium text-slate-500 sm:text-sm">
+            <p className="text-xs font-medium text-slate-700 sm:text-sm">
               St. Peter Catholic College, Ibadan
             </p>
 
             <span className="h-px w-8 bg-slate-300" />
           </div>
 
-          <p className="mt-3 text-center text-xs text-slate-400">
+          <p className="mt-3 text-center text-xs text-slate-700">
             © {new Date().getFullYear()} St. Peter Catholic College. All
             rights reserved.
           </p>

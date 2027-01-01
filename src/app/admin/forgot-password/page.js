@@ -199,7 +199,7 @@ export default function ForgotPasswordPage() {
                     ST. PETER
                   </h1>
 
-                  <p className="text-[10px] font-bold tracking-[0.16em] text-slate-600">
+                  <p className="text-[10px] font-bold tracking-[0.16em] text-slate-700">
                     CATHOLIC COLLEGE
                   </p>
 
@@ -251,13 +251,13 @@ export default function ForgotPasswordPage() {
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-600"
+                  className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-700"
                 >
                   Administrator Email Address
                 </label>
 
                 <div className="relative">
-                  <FaEnvelope className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <FaEnvelope className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate-700" />
 
                   <input
                     id="email"
@@ -268,7 +268,7 @@ export default function ForgotPasswordPage() {
                     required
                     autoComplete="email"
                     disabled={loading}
-                    className="h-14 w-full rounded-xl border border-slate-200 bg-white pl-12 pr-4 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-[#a90000] focus:ring-4 focus:ring-red-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                    className="h-14 w-full rounded-xl border border-slate-200 bg-white pl-12 pr-4 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-700 hover:border-slate-300 focus:border-[#a90000] focus:ring-4 focus:ring-red-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-700"
                   />
                 </div>
               </div>
@@ -298,7 +298,7 @@ export default function ForgotPasswordPage() {
             <div className="my-8 flex items-center gap-4">
               <div className="h-px flex-1 bg-slate-200" />
 
-              <span className="text-xs font-medium text-slate-400">
+              <span className="text-xs font-medium text-slate-700">
                 OR
               </span>
 
@@ -341,7 +341,7 @@ export default function ForgotPasswordPage() {
 
             {/* Mobile Address */}
             <div className="mt-8 text-center lg:hidden">
-              <p className="text-[10px] leading-5 text-slate-400">
+              <p className="text-[10px] leading-5 text-slate-700">
                 St. Peter Catholic College • Apata, Ibadan,
                 Oyo State, Nigeria
               </p>

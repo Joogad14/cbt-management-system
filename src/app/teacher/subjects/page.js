@@ -159,7 +159,7 @@ export default function TeacherSubjectsPage() {
               type="button"
               onClick={() => fetchSubjects(true)}
               disabled={loading || refreshing}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-[#a90000] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-[#a90000] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <FaSyncAlt className={refreshing ? "animate-spin" : ""} />
               Refresh Subjects
@@ -278,10 +278,10 @@ export default function TeacherSubjectsPage() {
 
                     <div className="my-5 border-t border-slate-100" />
 
-                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                       <FaChalkboardTeacher className="text-[#a90000]" />
                       Assigned Classes
-                      <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+                      <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-900">
                         {subject.classes?.length || 0}
                       </span>
                     </div>
@@ -315,7 +315,7 @@ export default function TeacherSubjectsPage() {
                         ))}
                       </div>
                     ) : (
-                      <p className="mt-3 text-sm text-slate-400">
+                      <p className="mt-3 text-sm text-slate-700">
                         No assigned classes listed for this subject.
                       </p>
                     )}
@@ -347,7 +347,7 @@ export default function TeacherSubjectsPage() {
             </div>
           )}
 
-          <p className="mt-8 text-center text-xs text-slate-400">
+          <p className="mt-8 text-center text-xs text-slate-700">
             St. Peter Catholic College · For Faith • Knowledge • Service
           </p>
         </div>

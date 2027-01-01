@@ -934,7 +934,7 @@ const [activating, setActivating] = useState(false);
                   setSearch(event.target.value)
                 }
                 placeholder="Search question, topic, option or explanation..."
-                className="w-full rounded-xl border border-gray-200 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-red-100"
+                className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm font-medium text-gray-900 placeholder:font-normal placeholder:text-gray-500 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
               />
             </div>
 
@@ -980,7 +980,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setSession(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Sessions
@@ -1004,7 +1004,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setSubject(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Subjects
@@ -1031,7 +1031,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setClassId(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Classes
@@ -1067,7 +1067,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setLevel(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Levels
@@ -1091,7 +1091,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setQuestionType(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Types
@@ -1117,7 +1117,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setDifficulty(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Difficulties
@@ -1138,7 +1138,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setStatus(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Statuses

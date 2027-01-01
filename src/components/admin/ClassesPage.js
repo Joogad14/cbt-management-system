@@ -595,7 +595,7 @@ export default function ClassesPage({ category }) {
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 
                 <div className="relative w-full md:max-w-md">
-                  <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400" />
+                  <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-700" />
 
                   <input
                     type="text"
@@ -604,7 +604,7 @@ export default function ClassesPage({ category }) {
                       setSearch(event.target.value)
                     }
                     placeholder="Search classes..."
-                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-700 focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
                   />
                 </div>
 
@@ -614,7 +614,7 @@ export default function ClassesPage({ category }) {
                     onChange={(event) =>
                       setStatus(event.target.value)
                     }
-                    className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-medium text-slate-600 outline-none transition focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
+                    className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-medium text-slate-700 outline-none transition focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
                   >
                     <option value="all">
                       All Status
@@ -629,7 +629,7 @@ export default function ClassesPage({ category }) {
                     </option>
                   </select>
 
-                  <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-400" />
+                  <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-700" />
                 </div>
 
               </div>
@@ -702,11 +702,11 @@ export default function ClassesPage({ category }) {
                           <FaBook className="text-2xl" />
                         </div>
 
-                        <h3 className="mt-4 text-sm font-bold text-slate-700">
+                        <h3 className="mt-4 text-sm font-bold text-slate-900">
                           No Classes Found
                         </h3>
 
-                        <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-slate-400">
+                        <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-slate-700">
                           {search
                             ? "No classes match your search."
                             : "No classes have been created yet."}
@@ -751,7 +751,7 @@ export default function ClassesPage({ category }) {
                               </p>
 
                               {classItem.description && (
-                                <p className="mt-0.5 max-w-xs truncate text-[10px] text-slate-400">
+                                <p className="mt-0.5 max-w-xs truncate text-[10px] text-slate-700">
                                   {classItem.description}
                                 </p>
                               )}
@@ -763,7 +763,7 @@ export default function ClassesPage({ category }) {
                         {/* CODE */}
 
                         <td className="px-6 py-4">
-                          <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">
+                          <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">
                             {classItem.code}
                           </span>
                         </td>
@@ -771,8 +771,8 @@ export default function ClassesPage({ category }) {
                         {/* STUDENTS */}
 
                         <td className="px-6 py-4 text-center">
-                          <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
-                            <FaUsers className="text-slate-400" />
+                          <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+                            <FaUsers className="text-slate-700" />
                             {classItem.studentCount || 0}
                           </div>
                         </td>
@@ -780,8 +780,8 @@ export default function ClassesPage({ category }) {
                         {/* SUBJECTS */}
 
                         <td className="px-6 py-4 text-center">
-                          <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
-                            <FaBook className="text-slate-400" />
+                          <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+                            <FaBook className="text-slate-700" />
                              {classItem.subjectCount || 0}
                           </div>
                         </td>
@@ -815,7 +815,7 @@ export default function ClassesPage({ category }) {
                                   : classItem._id
                               )
                             }
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-[#a90000]"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-700 transition hover:bg-red-50 hover:text-[#a90000]"
                             title="Class actions"
                           >
                             <FaEllipsisV />
@@ -833,7 +833,7 @@ export default function ClassesPage({ category }) {
                                     classItem
                                   )
                                 }
-                                className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-700 transition hover:bg-red-50 hover:text-[#a90000]"
+                                className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-900 transition hover:bg-red-50 hover:text-[#a90000]"
                               >
                                 <FaEdit className="text-[#a90000]" />
                                 Edit Class
@@ -911,7 +911,7 @@ export default function ClassesPage({ category }) {
                     Add New Class
                   </h2>
 
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-700">
                     Create a new class for{" "}
                     {isSchoolStudents
                       ? "school students"
@@ -923,7 +923,7 @@ export default function ClassesPage({ category }) {
 
               <button
                 onClick={closeAddModal}
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
                 aria-label="Close modal"
               >
                 <FaTimes />
@@ -941,7 +941,7 @@ export default function ClassesPage({ category }) {
               {/* CLASS NAME */}
 
               <div className="mb-5">
-                <label className="mb-2 block text-xs font-bold text-slate-700">
+                <label className="mb-2 block text-xs font-bold text-slate-900">
                   Class Name
                   <span className="ml-1 text-red-500">
                     *
@@ -958,14 +958,14 @@ export default function ClassesPage({ category }) {
                       ? "e.g. JSS 1"
                       : "e.g. SSS 1"
                   }
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-700 focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
                 />
               </div>
 
               {/* CLASS CODE */}
 
               <div className="mb-5">
-                <label className="mb-2 block text-xs font-bold text-slate-700">
+                <label className="mb-2 block text-xs font-bold text-slate-900">
                   Class Code
                   <span className="ml-1 text-red-500">
                     *
@@ -982,16 +982,16 @@ export default function ClassesPage({ category }) {
                       ? "e.g. JSS1"
                       : "e.g. SSS1"
                   }
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm uppercase text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm uppercase text-slate-900 outline-none transition placeholder:text-slate-700 focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
                 />
               </div>
 
               {/* DESCRIPTION */}
 
               <div className="mb-5">
-                <label className="mb-2 block text-xs font-bold text-slate-700">
+                <label className="mb-2 block text-xs font-bold text-slate-900">
                   Description
-                  <span className="ml-1 font-normal text-slate-400">
+                  <span className="ml-1 font-normal text-slate-700">
                     (Optional)
                   </span>
                 </label>
@@ -1002,14 +1002,14 @@ export default function ClassesPage({ category }) {
                   onChange={handleInputChange}
                   rows="3"
                   placeholder="Add a short description..."
-                  className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
+                  className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-700 focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
                 />
               </div>
 
               {/* STATUS */}
 
               <div className="mb-7">
-                <label className="mb-2 block text-xs font-bold text-slate-700">
+                <label className="mb-2 block text-xs font-bold text-slate-900">
                   Status
                 </label>
 
@@ -1021,7 +1021,7 @@ export default function ClassesPage({ category }) {
                         : "inactive"
                     }
                     onChange={handleStatusChange}
-                    className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-medium text-slate-700 outline-none transition focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
+                    className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-medium text-slate-900 outline-none transition focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
                   >
                     <option value="active">
                       Active
@@ -1032,7 +1032,7 @@ export default function ClassesPage({ category }) {
                     </option>
                   </select>
 
-                  <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-400" />
+                  <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-700" />
                 </div>
               </div>
 
@@ -1044,7 +1044,7 @@ export default function ClassesPage({ category }) {
                   type="button"
                   onClick={closeAddModal}
                   disabled={submitting}
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -1090,7 +1090,7 @@ export default function ClassesPage({ category }) {
                     Edit Class
                   </h2>
 
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-700">
                     Update the class information
                   </p>
                 </div>
@@ -1100,7 +1100,7 @@ export default function ClassesPage({ category }) {
               <button
                 onClick={closeEditModal}
                 disabled={submitting}
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label="Close modal"
               >
                 <FaTimes />
@@ -1118,7 +1118,7 @@ export default function ClassesPage({ category }) {
               {/* CLASS NAME */}
 
               <div className="mb-5">
-                <label className="mb-2 block text-xs font-bold text-slate-700">
+                <label className="mb-2 block text-xs font-bold text-slate-900">
                   Class Name
                   <span className="ml-1 text-red-500">
                     *
@@ -1130,14 +1130,14 @@ export default function ClassesPage({ category }) {
                   name="name"
                   value={editFormData.name}
                   onChange={handleEditInputChange}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-700 outline-none transition focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
                 />
               </div>
 
               {/* CLASS CODE */}
 
               <div className="mb-5">
-                <label className="mb-2 block text-xs font-bold text-slate-700">
+                <label className="mb-2 block text-xs font-bold text-slate-900">
                   Class Code
                   <span className="ml-1 text-red-500">
                     *
@@ -1149,16 +1149,16 @@ export default function ClassesPage({ category }) {
                   name="code"
                   value={editFormData.code}
                   onChange={handleEditInputChange}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm uppercase text-slate-700 outline-none transition focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm uppercase text-slate-900 outline-none transition focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
                 />
               </div>
 
               {/* DESCRIPTION */}
 
               <div className="mb-5">
-                <label className="mb-2 block text-xs font-bold text-slate-700">
+                <label className="mb-2 block text-xs font-bold text-slate-900">
                   Description
-                  <span className="ml-1 font-normal text-slate-400">
+                  <span className="ml-1 font-normal text-slate-700">
                     (Optional)
                   </span>
                 </label>
@@ -1169,14 +1169,14 @@ export default function ClassesPage({ category }) {
                   onChange={handleEditInputChange}
                   rows="3"
                   placeholder="Add a short description..."
-                  className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
+                  className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-700 focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
                 />
               </div>
 
               {/* STATUS */}
 
               <div className="mb-7">
-                <label className="mb-2 block text-xs font-bold text-slate-700">
+                <label className="mb-2 block text-xs font-bold text-slate-900">
                   Status
                 </label>
 
@@ -1188,7 +1188,7 @@ export default function ClassesPage({ category }) {
                         : "inactive"
                     }
                     onChange={handleEditStatusChange}
-                    className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-medium text-slate-700 outline-none transition focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
+                    className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-medium text-slate-900 outline-none transition focus:border-red-300 focus:bg-white focus:ring-2 focus:ring-red-100"
                   >
                     <option value="active">
                       Active
@@ -1199,7 +1199,7 @@ export default function ClassesPage({ category }) {
                     </option>
                   </select>
 
-                  <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-400" />
+                  <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-700" />
                 </div>
               </div>
 
@@ -1211,7 +1211,7 @@ export default function ClassesPage({ category }) {
                   type="button"
                   onClick={closeEditModal}
                   disabled={submitting}
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -1276,7 +1276,7 @@ export default function ClassesPage({ category }) {
                   type="button"
                   onClick={closeDeleteModal}
                   disabled={deleting}
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Cancel
                 </button>

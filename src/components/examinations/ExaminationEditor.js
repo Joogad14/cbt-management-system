@@ -61,14 +61,19 @@ function newSection(subject = "") {
 function Field({ label, children, help }) {
   return (
     <div>
-      <label className="mb-2 block text-sm font-semibold text-gray-700">
+      <label className="mb-2 block text-sm font-semibold text-gray-800">
         {label}
       </label>
       {children}
-      {help && <p className="mt-1 text-xs text-gray-500">{help}</p>}
+      {help && (
+        <p className="mt-1 text-xs font-medium text-gray-600">
+          {help}
+        </p>
+      )}
     </div>
   );
 }
+
 
 function Input({
   label,
@@ -89,11 +94,12 @@ function Input({
         min={min}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-red-100"
+        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
       />
     </Field>
   );
 }
+
 
 function Section({ number, title, description, children }) {
   return (
@@ -107,7 +113,7 @@ function Section({ number, title, description, children }) {
           <h2 className="text-lg font-bold text-gray-900">{title}</h2>
 
           {description && (
-            <p className="mt-1 text-sm leading-6 text-gray-500">
+            <p className="mt-1 text-sm leading-6 text-gray-600">
               {description}
             </p>
           )}
@@ -367,7 +373,7 @@ section.topics.forEach((topic) =>
               : `Subject section ${index + 1}`}
           </h3>
 
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs font-medium text-gray-600">
             Configure classes, question sources, topics and question
             count for this subject.
           </p>
@@ -394,7 +400,7 @@ section.topics.forEach((topic) =>
               value={section.subject}
               required
               onChange={(e) => changeSubject(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-red-100"
+              className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
             >
               <option value="">Select a subject</option>
 
@@ -479,7 +485,7 @@ section.topics.forEach((topic) =>
     emptyMessage="No topics were found for the selected source sessions."
   />
 
-  <p className="mt-2 text-xs text-gray-500">
+  <p className="mt-2 text-xs font-medium text-gray-600">
     {section.useAllTopics
       ? "All available topics are included. Uncheck 'Use all available topics' to select specific topics."
       : "Select one or more topics to determine which questions are eligible."}
@@ -1162,7 +1168,7 @@ originalExamination: form.isRetakeExamination
         }
         required
         disabled={loadingRetakeOptions}
-        className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-red-100 disabled:bg-gray-100"
+        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10 disabled:bg-gray-100 disabled:text-gray-500"
       >
         <option value="">
           {loadingRetakeOptions
@@ -1198,7 +1204,7 @@ originalExamination: form.isRetakeExamination
           updateForm("examinationTerm", e.target.value)
         }
         required
-        className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-red-100"
+        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
       >
         <option value="FIRST_TERM">First Term</option>
         <option value="SECOND_TERM">Second Term</option>
@@ -1224,7 +1230,7 @@ originalExamination: form.isRetakeExamination
           }));
         }}
         required
-        className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-red-100"
+        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
       >
         <option value="TEST">Test</option>
         <option value="QUIZ">Quiz</option>
@@ -1259,8 +1265,8 @@ originalExamination: form.isRetakeExamination
 )}
 
               <Field label="Examination category">
-                <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-700">
-                  {categoryLabel}
+                <div className="rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-900">
+                   {categoryLabel}
                 </div>
               </Field>
 
@@ -1273,7 +1279,7 @@ originalExamination: form.isRetakeExamination
                       updateForm("description", e.target.value)
                     }
                     placeholder="Enter instructions students should read before starting..."
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-red-100"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                   />
                 </Field>
               </div>
@@ -1301,7 +1307,7 @@ originalExamination: form.isRetakeExamination
                       Available Common Entrance subjects
                     </h3>
 
-                    <p className="mt-1 text-sm text-gray-500">
+                    <p className="mt-1 text-sm text-gray-600">
                       Tick a subject to include it. Untick it to remove
                       it from this examination.
                     </p>
@@ -1355,7 +1361,7 @@ originalExamination: form.isRetakeExamination
                             </span>
 
                             {subject.code && (
-                              <span className="mt-1 block text-xs text-gray-500">
+                              <span className="mt-1 block text-xs font-medium text-gray-600">
                                 Code: {subject.code}
                               </span>
                             )}
@@ -1406,7 +1412,7 @@ originalExamination: form.isRetakeExamination
                     Subject-specific settings
                   </h3>
 
-                  <p className="mt-1 text-sm leading-6 text-gray-500">
+                  <p className="mt-1 text-sm leading-6 text-gray-600">
                     Configure the classes, source sessions, topics and
                     number of questions separately for each selected
                     subject.
@@ -1479,94 +1485,96 @@ originalExamination: form.isRetakeExamination
             </div>
           </Section>
 
-          <Section
-            number="03"
-            title="Schedule and timing"
-            description="Set the examination date and availability window."
-          >
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <Input
-                label="Examination date"
-                type="date"
-                value={form.examDate}
-                onChange={(value) => updateForm("examDate", value)}
-                required
-              />
+          
+<Section
+  number="03"
+  title="Schedule and timing"
+  description="Set the examination date and availability window."
+>
+  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+    <Input
+      label="Examination date"
+      type="date"
+      value={form.examDate}
+      onChange={(value) => updateForm("examDate", value)}
+      required
+    />
 
-              <Input
-                label="Duration (minutes)"
-                type="number"
-                min="1"
-                value={form.durationMinutes}
-                onChange={(value) =>
-                  updateForm("durationMinutes", value)
-                }
-                required
-                help="One overall timer applies to the complete examination."
-              />
+    <Input
+      label="Duration (minutes)"
+      type="number"
+      min="1"
+      value={form.durationMinutes}
+      onChange={(value) =>
+        updateForm("durationMinutes", value)
+      }
+      required
+      help="One overall timer applies to the complete examination."
+    />
 
-              <Field label="Availability opens — date">
-                <input
-                  type="date"
-                  required
-                  value={form.availabilityStartDate}
-                  onChange={(e) =>
-                    updateForm("availabilityStartDate", e.target.value)
-                  }
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm"
-                />
+    <Field label="Availability opens — date">
+      <input
+        type="date"
+        required
+        value={form.availabilityStartDate}
+        onChange={(e) =>
+          updateForm("availabilityStartDate", e.target.value)
+        }
+        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+      />
 
-                <input
-                  type="time"
-                  required
-                  value={form.availabilityStartTime}
-                  onChange={(e) =>
-                    updateForm("availabilityStartTime", e.target.value)
-                  }
-                  className="mt-2 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm"
-                />
-              </Field>
+      <input
+        type="time"
+        required
+        value={form.availabilityStartTime}
+        onChange={(e) =>
+          updateForm("availabilityStartTime", e.target.value)
+        }
+        className="mt-2 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+      />
+    </Field>
 
-              <Field label="Availability closes — date">
-                <input
-                  type="date"
-                  min={form.availabilityStartDate || undefined}
-                  required
-                  value={form.availabilityEndDate}
-                  onChange={(e) =>
-                    updateForm("availabilityEndDate", e.target.value)
-                  }
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm"
-                />
+    <Field label="Availability closes — date">
+      <input
+        type="date"
+        min={form.availabilityStartDate || undefined}
+        required
+        value={form.availabilityEndDate}
+        onChange={(e) =>
+          updateForm("availabilityEndDate", e.target.value)
+        }
+        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+      />
 
-                <input
-                  type="time"
-                  required
-                  value={form.availabilityEndTime}
-                  onChange={(e) =>
-                    updateForm("availabilityEndTime", e.target.value)
-                  }
-                  className="mt-2 w-full rounded-xl border border-gray-200 px-4 py-3 text-sm"
-                />
-              </Field>
-            </div>
+      <input
+        type="time"
+        required
+        value={form.availabilityEndTime}
+        onChange={(e) =>
+          updateForm("availabilityEndTime", e.target.value)
+        }
+        className="mt-2 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+      />
+    </Field>
+  </div>
 
-            <div className="flex gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
-              <FaClock className="mt-0.5 shrink-0 text-blue-700" />
+  <div className="flex gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
+    <FaClock className="mt-0.5 shrink-0 text-blue-700" />
 
-              <div>
-                <p className="text-sm font-semibold text-blue-900">
-                  Time zone: Africa/Lagos (WAT)
-                </p>
+    <div>
+      <p className="text-sm font-semibold text-blue-900">
+        Time zone: Africa/Lagos (WAT)
+      </p>
 
-                <p className="mt-1 text-xs leading-5 text-blue-800">
-                  The availability window determines when students can
-                  start. The duration controls their examination
-                  countdown.
-                </p>
-              </div>
-            </div>
-          </Section>
+      <p className="mt-1 text-xs leading-5 text-blue-800">
+        The availability window determines when students can
+        start. The duration controls their examination
+        countdown.
+      </p>
+    </div>
+  </div>
+</Section>
+
 
           <Section
             number="04"
@@ -1584,12 +1592,12 @@ originalExamination: form.isRetakeExamination
               />
 
               <span className="text-sm">
-                <strong className="flex items-center gap-2">
+                <strong className="flex items-center gap-2 text-gray-900">
                   <FaRandom className="text-[#a90000]" />
                   Shuffle question order
                 </strong>
 
-                <span className="mt-1 block text-xs text-gray-500">
+                <span className="mt-1 block text-xs font-medium text-gray-700">
                   Randomize the selected question order when supported
                   by the attempt workflow.
                 </span>
@@ -1607,9 +1615,9 @@ originalExamination: form.isRetakeExamination
               />
 
               <span className="text-sm">
-                <strong>Shuffle answer options</strong>
+                <strong className="text-gray-900">Shuffle answer options</strong>
 
-                <span className="mt-1 block text-xs text-gray-500">
+                <span className="mt-1 block text-xs font-medium text-gray-700">
                   Randomize options while preserving correct-answer
                   mapping.
                 </span>
@@ -1656,7 +1664,7 @@ originalExamination: form.isRetakeExamination
                           {item.label}
                         </strong>
 
-                        <span className="mt-1 block text-xs leading-5 text-gray-500">
+                        <span className="mt-1 block text-xs font-medium leading-5 text-gray-600">
                           {item.detail}
                         </span>
                       </span>
@@ -1695,7 +1703,7 @@ originalExamination: form.isRetakeExamination
               </button>
             </div>
 
-            <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-gray-500">
+            <p className="mt-3 flex items-start gap-2 text-xs font-medium leading-5 text-gray-600">
               <FaCheckCircle className="mt-0.5 shrink-0 text-green-600" />
               Saving creates a draft only. Students cannot access it
               until it is validated and published.

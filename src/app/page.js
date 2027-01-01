@@ -107,14 +107,14 @@ export default function Home() {
 
             <a
               href="#about"
-              className="font-medium text-slate-600 transition-colors duration-300 hover:text-[#a90000]"
+              className="font-medium text-slate-700 transition-colors duration-300 hover:text-[#a90000]"
             >
               About Us
             </a>
 
             <a
               href="#contact"
-              className="font-medium text-slate-600 transition-colors duration-300 hover:text-[#a90000]"
+              className="font-medium text-slate-700 transition-colors duration-300 hover:text-[#a90000]"
             >
               Contact
             </a>
@@ -149,14 +149,14 @@ export default function Home() {
 
       <a
         href="#about"
-        className="rounded-xl px-4 py-3 font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-[#a90000]"
+        className="rounded-xl px-4 py-3 font-medium text-slate-700 transition-colors hover:bg-red-50 hover:text-[#a90000]"
       >
         About Us
       </a>
 
       <a
         href="#contact"
-        className="rounded-xl px-4 py-3 font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-[#a90000]"
+        className="rounded-xl px-4 py-3 font-medium text-slate-700 transition-colors hover:bg-red-50 hover:text-[#a90000]"
       >
         Contact
       </a>
@@ -222,7 +222,7 @@ export default function Home() {
                 Examination System
               </h3>
 
-              <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+              <p className="mt-5 max-w-xl text-base leading-7 text-slate-700 sm:text-lg">
                 A secure and modern platform designed to make school
                 examinations easier, faster and more reliable for students,
                 teachers and administrators.
@@ -432,7 +432,7 @@ export default function Home() {
             experience for our students and staff.
           </p>
 
-          <div className="mt-5 flex items-center justify-center gap-2 text-sm font-medium text-slate-600">
+          <div className="mt-5 flex items-center justify-center gap-2 text-sm font-medium text-slate-700">
             <FaMapMarkerAlt className="text-[#b00000]" />
             Opposite Government College, Apata, Ibadan, Oyo State, Nigeria
           </div>

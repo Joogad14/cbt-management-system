@@ -25,7 +25,7 @@ const Requirement = ({ passed, children }) => {
         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
           passed
             ? "bg-green-100 text-green-600"
-            : "bg-slate-100 text-slate-400"
+            : "bg-slate-100 text-slate-700"
         }`}
       >
         {passed ? (
@@ -37,7 +37,7 @@ const Requirement = ({ passed, children }) => {
 
       <span
         className={`text-xs ${
-          passed ? "text-green-600" : "text-slate-500"
+          passed ? "text-green-600" : "text-slate-700"
         }`}
       >
         {children}
@@ -281,7 +281,7 @@ function ResetPasswordForm() {
                     ST. PETER
                   </h1>
 
-                  <p className="text-[10px] font-bold tracking-[0.16em] text-slate-600">
+                  <p className="text-[10px] font-bold tracking-[0.16em] text-slate-700">
                     CATHOLIC COLLEGE
                   </p>
 
@@ -299,7 +299,7 @@ function ResetPasswordForm() {
 
               <Link
                 href="/admin/login"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition-colors hover:text-[#a90000]"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 transition-colors hover:text-[#a90000]"
               >
                 <FaArrowLeft className="text-xs" />
                 Back to Login
@@ -325,7 +325,7 @@ function ResetPasswordForm() {
                 Create New Password
               </h2>
 
-              <p className="mt-4 max-w-md text-sm leading-6 text-slate-500 sm:text-base">
+              <p className="mt-4 max-w-md text-sm leading-6 text-slate-700 sm:text-base">
                 Create a strong new password for your
                 administrator account.
               </p>
@@ -340,14 +340,14 @@ function ResetPasswordForm() {
 
                 <label
                   htmlFor="newPassword"
-                  className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-600"
+                  className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-700"
                 >
                   New Password
                 </label>
 
                 <div className="relative">
 
-                  <FaLock className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <FaLock className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate-700" />
 
                   <input
                     id="newPassword"
@@ -360,7 +360,7 @@ function ResetPasswordForm() {
                     required
                     autoComplete="new-password"
                     disabled={loading}
-                    className="h-14 w-full rounded-xl border border-slate-200 bg-white pl-12 pr-14 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-[#a90000] focus:ring-4 focus:ring-red-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                    className="h-14 w-full rounded-xl border border-slate-200 bg-white pl-12 pr-14 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-700 hover:border-slate-300 focus:border-[#a90000] focus:ring-4 focus:ring-red-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-700"
                   />
 
                   <button
@@ -374,7 +374,7 @@ function ResetPasswordForm() {
                         ? "Hide password"
                         : "Show password"
                     }
-                    className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#a90000] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#a90000] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {showNewPassword ? (
                       <FaEyeSlash />
@@ -392,14 +392,14 @@ function ResetPasswordForm() {
 
                 <label
                   htmlFor="confirmPassword"
-                  className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-600"
+                  className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-700"
                 >
                   Confirm New Password
                 </label>
 
                 <div className="relative">
 
-                  <FaLock className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <FaLock className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate-700" />
 
                   <input
                     id="confirmPassword"
@@ -416,7 +416,7 @@ function ResetPasswordForm() {
                     required
                     autoComplete="new-password"
                     disabled={loading}
-                    className={`h-14 w-full rounded-xl border bg-white pl-12 pr-14 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:ring-4 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 ${
+                    className={`h-14 w-full rounded-xl border bg-white pl-12 pr-14 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-700 hover:border-slate-300 focus:ring-4 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-700 ${
                       confirmPassword.length > 0
                         ? passwordChecks.match
                           ? "border-green-300 focus:border-green-500 focus:ring-green-50"
@@ -438,7 +438,7 @@ function ResetPasswordForm() {
                         ? "Hide password"
                         : "Show password"
                     }
-                    className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#a90000] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#a90000] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {showConfirmPassword ? (
                       <FaEyeSlash />
@@ -454,7 +454,7 @@ function ResetPasswordForm() {
               {/* Password Requirements */}
               <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
 
-                <p className="mb-4 text-xs font-bold uppercase tracking-wide text-slate-600">
+                <p className="mb-4 text-xs font-bold uppercase tracking-wide text-slate-700">
                   Password Requirements
                 </p>
 
@@ -512,7 +512,7 @@ function ResetPasswordForm() {
 
               <div className="h-px flex-1 bg-slate-200" />
 
-              <span className="text-xs font-medium text-slate-400">
+              <span className="text-xs font-medium text-slate-700">
                 OR
               </span>
 
@@ -548,7 +548,7 @@ function ResetPasswordForm() {
                     Secure &amp; Protected
                   </h3>
 
-                  <p className="mt-2 text-xs leading-5 text-slate-500">
+                  <p className="mt-2 text-xs leading-5 text-slate-700">
                     Your new password is securely encrypted
                     before it is stored. Your account remains
                     protected at all times.
@@ -563,7 +563,7 @@ function ResetPasswordForm() {
             {/* Mobile Address */}
             <div className="mt-8 text-center lg:hidden">
 
-              <p className="text-[10px] leading-5 text-slate-400">
+              <p className="text-[10px] leading-5 text-slate-700">
                 St. Peter Catholic College • Apata, Ibadan,
                 Oyo State, Nigeria
               </p>
@@ -587,7 +587,7 @@ export default function ResetPasswordPage() {
     <Suspense
       fallback={
         <main className="flex min-h-screen items-center justify-center bg-slate-100">
-          <div className="text-sm font-medium text-slate-600">
+          <div className="text-sm font-medium text-slate-700">
             Loading password reset...
           </div>
         </main>

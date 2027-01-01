@@ -104,7 +104,7 @@ useEffect(() => {
             Loading your examination result
           </h2>
 
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-sm text-gray-700">
             Please wait while we retrieve your result.
           </p>
         </div>
@@ -134,7 +134,7 @@ useEffect(() => {
             Result Not Available
           </h1>
 
-          <p className="mt-3 text-sm leading-6 text-gray-500">
+          <p className="mt-3 text-sm leading-6 text-gray-700">
             We could not find your examination result in this
             browser session. Please contact your school
             administrator if you have already submitted your
@@ -260,11 +260,11 @@ useEffect(() => {
               ST. PETER CATHOLIC COLLEGE
             </h1>
 
-            <p className="text-xs font-medium tracking-wider text-gray-500">
+            <p className="text-xs font-medium tracking-wider text-gray-700">
               For Faith • Knowledge • Service
             </p>
 
-            <p className="mt-1 text-xs font-semibold text-gray-400">
+            <p className="mt-1 text-xs font-semibold text-gray-600">
               COMPUTER-BASED TEST MANAGEMENT SYSTEM
             </p>
           </div>
@@ -307,7 +307,7 @@ useEffect(() => {
 
             <div className="mb-7 text-center">
 
-              <p className="text-xs font-bold uppercase tracking-widest text-gray-400">
+              <p className="text-xs font-bold uppercase tracking-widest text-gray-600">
                 Examination Result
               </p>
 
@@ -337,7 +337,7 @@ useEffect(() => {
                   </div>
 
                   <div>
-                    <p className="text-xs font-medium text-gray-500">
+                    <p className="text-xs font-medium text-gray-700">
                       Correct Answers
                     </p>
 
@@ -362,7 +362,7 @@ useEffect(() => {
                   </div>
 
                   <div>
-                    <p className="text-xs font-medium text-gray-500">
+                    <p className="text-xs font-medium text-gray-700">
                       {isProvisional
                         ? "Objective Score"
                         : "Total Score"}
@@ -389,7 +389,7 @@ useEffect(() => {
                   </div>
 
                   <div>
-                    <p className="text-xs font-medium text-gray-500">
+                    <p className="text-xs font-medium text-gray-700">
                       {isProvisional
                         ? "Provisional Percentage"
                         : "Final Percentage"}
@@ -413,7 +413,7 @@ useEffect(() => {
                   </div>
 
                   <div>
-                    <p className="text-xs font-medium text-gray-500">
+                    <p className="text-xs font-medium text-gray-700">
                       Questions Answered
                     </p>
 
@@ -456,7 +456,7 @@ useEffect(() => {
                 <div className="mt-4 grid grid-cols-2 gap-3">
 
                   <div className="rounded-lg bg-white p-3">
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-700">
                       Pending Questions
                     </p>
 
@@ -466,7 +466,7 @@ useEffect(() => {
                   </div>
 
                   <div className="rounded-lg bg-white p-3">
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-700">
                       Pending Marks
                     </p>
 
@@ -497,7 +497,7 @@ useEffect(() => {
               <div className="space-y-3 text-sm">
 
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-gray-500">
+                  <span className="text-gray-700">
                     Total Questions
                   </span>
 
@@ -507,7 +507,7 @@ useEffect(() => {
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-gray-500">
+                  <span className="text-gray-700">
                     Questions Answered
                   </span>
 
@@ -517,7 +517,7 @@ useEffect(() => {
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-gray-500">
+                  <span className="text-gray-700">
                     Examination Status
                   </span>
 
@@ -527,7 +527,7 @@ useEffect(() => {
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-gray-500">
+                  <span className="text-gray-700">
                     Result Status
                   </span>
 
@@ -563,7 +563,7 @@ useEffect(() => {
                       Parent/Guardian Notification
                     </h4>
 
-                    <p className="mt-1 text-sm leading-6 text-gray-500">
+                    <p className="mt-1 text-sm leading-6 text-gray-700">
                       {isProvisional
                         ? "The final result notification will be sent after teacher marking is completed."
                         : emailSent
@@ -634,7 +634,7 @@ useEffect(() => {
                 )}
               </button>
 
-              <p className="mt-3 text-center text-xs leading-5 text-gray-400">
+              <p className="mt-3 text-center text-xs leading-5 text-gray-600">
                 Click OKAY to finish and allow another student
                 to log in.
               </p>
@@ -645,15 +645,15 @@ useEffect(() => {
 
             <div className="mt-7 border-t border-gray-100 pt-6 text-center">
 
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-600">
                 St. Peter Catholic College
               </p>
 
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="mt-1 text-xs text-gray-600">
                 For Faith • Knowledge • Service
               </p>
 
-              <p className="mt-2 text-xs text-gray-400">
+              <p className="mt-2 text-xs text-gray-600">
                 © {new Date().getFullYear()} All Rights Reserved.
               </p>
 

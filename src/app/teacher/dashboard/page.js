@@ -293,7 +293,7 @@ export default function TeacherDashboardPage() {
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-700">
                       My Classes
                     </p>
 
@@ -311,7 +311,7 @@ export default function TeacherDashboardPage() {
                   </div>
                 </div>
 
-                <p className="mt-4 text-xs text-slate-400">
+                <p className="mt-4 text-xs text-slate-700">
                   Classes assigned to you
                 </p>
               </div>
@@ -320,7 +320,7 @@ export default function TeacherDashboardPage() {
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-700">
                       Assigned Subjects
                     </p>
 
@@ -338,7 +338,7 @@ export default function TeacherDashboardPage() {
                   </div>
                 </div>
 
-                <p className="mt-4 text-xs text-slate-400">
+                <p className="mt-4 text-xs text-slate-700">
                   Subjects you currently teach
                 </p>
               </div>
@@ -347,7 +347,7 @@ export default function TeacherDashboardPage() {
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-700">
                       My Questions
                     </p>
 
@@ -365,7 +365,7 @@ export default function TeacherDashboardPage() {
                   </div>
                 </div>
 
-                <p className="mt-4 text-xs text-slate-400">
+                <p className="mt-4 text-xs text-slate-700">
                   Active questions for your assigned subjects and classes
                 </p>
               </div>
@@ -374,7 +374,7 @@ export default function TeacherDashboardPage() {
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-700">
                       Results Available
                     </p>
 
@@ -392,7 +392,7 @@ export default function TeacherDashboardPage() {
                   </div>
                 </div>
 
-                <p className="mt-4 text-xs text-slate-400">
+                <p className="mt-4 text-xs text-slate-700">
                   Results from your examinations
                 </p>
               </div>
@@ -406,7 +406,7 @@ export default function TeacherDashboardPage() {
                 Quick Actions
               </h2>
 
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-700">
                 Quickly access your most-used teaching tools.
               </p>
             </div>
@@ -429,7 +429,7 @@ export default function TeacherDashboardPage() {
                   Manage Questions
                 </h3>
 
-                <p className="mt-2 text-xs leading-5 text-slate-500">
+                <p className="mt-2 text-xs leading-5 text-slate-700">
                   Add and manage questions for your assigned subjects.
                 </p>
               </Link>
@@ -451,7 +451,7 @@ export default function TeacherDashboardPage() {
                   My Question
                 </h3>
 
-                <p className="mt-2 text-xs leading-5 text-slate-500">
+                <p className="mt-2 text-xs leading-5 text-slate-700">
                   Browse questions relevant to your assigned subjects and
                   classes.
                 </p>
@@ -474,7 +474,7 @@ export default function TeacherDashboardPage() {
                   Exam Access Codes
                 </h3>
 
-                <p className="mt-2 text-xs leading-5 text-slate-500">
+                <p className="mt-2 text-xs leading-5 text-slate-700">
                   View access codes for your assigned examinations.
                 </p>
               </Link>
@@ -496,7 +496,7 @@ export default function TeacherDashboardPage() {
                   View Results
                 </h3>
 
-                <p className="mt-2 text-xs leading-5 text-slate-500">
+                <p className="mt-2 text-xs leading-5 text-slate-700">
                   Review results from your assigned examinations.
                 </p>
               </Link>
@@ -511,7 +511,7 @@ export default function TeacherDashboardPage() {
                   Question Bank Overview
                 </h2>
 
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-700">
                   Active questions matching your assigned classes and subjects.
                 </p>
               </div>
@@ -520,7 +520,7 @@ export default function TeacherDashboardPage() {
                 <FaQuestionCircle className="text-[#a90000]" />
 
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-700">
                     Total Questions
                   </p>
 
@@ -545,7 +545,7 @@ export default function TeacherDashboardPage() {
                         School Students
                       </h3>
 
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-slate-700">
                         Questions for school examinations
                       </p>
                     </div>
@@ -565,7 +565,7 @@ export default function TeacherDashboardPage() {
                   />
                 </div>
 
-                <p className="mt-2 text-right text-[10px] font-semibold text-slate-500">
+                <p className="mt-2 text-right text-[10px] font-semibold text-slate-700">
                   {loading ? "Loading..." : `${schoolQuestionPercentage}% of matching questions`}
                 </p>
               </div>
@@ -583,7 +583,7 @@ export default function TeacherDashboardPage() {
                         Common Entrance
                       </h3>
 
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-slate-700">
                         Questions for Common Entrance examinations
                       </p>
                     </div>
@@ -603,7 +603,7 @@ export default function TeacherDashboardPage() {
                   />
                 </div>
 
-                <p className="mt-2 text-right text-[10px] font-semibold text-slate-500">
+                <p className="mt-2 text-right text-[10px] font-semibold text-slate-700">
                   {loading ? "Loading..." : `${entranceQuestionPercentage}% of matching questions`}
                 </p>
               </div>
@@ -611,7 +611,7 @@ export default function TeacherDashboardPage() {
 
             {!loading && questionStats.total === 0 && (
               <div className="px-5 pb-5 sm:px-6">
-                <p className="rounded-xl bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-500">
+                <p className="rounded-xl bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-700">
                   No active questions currently match your assigned subjects
                   and classes. Questions will appear here when matching
                   questions are available in the question bank.
@@ -630,7 +630,7 @@ export default function TeacherDashboardPage() {
                     My Assignments
                   </h2>
 
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-700">
                     Your active class and subject assignments.
                   </p>
                 </div>
@@ -658,7 +658,7 @@ export default function TeacherDashboardPage() {
                     No assignments yet
                   </h3>
 
-                  <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-slate-500">
+                  <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-slate-700">
                     Your assigned classes and subjects will appear here once
                     the school administrator assigns them to you.
                   </p>
@@ -680,14 +680,14 @@ export default function TeacherDashboardPage() {
                             {assignment.subject?.name || "Subject"}
                           </p>
 
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-xs text-slate-700">
                             {assignment.class?.name || "Class"}
                           </p>
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-3">
-                        <span className="rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                        <span className="rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-700">
                           {assignment.category === "COMMON_ENTRANCE"
                             ? "Common Entrance"
                             : "School Students"}
@@ -699,7 +699,7 @@ export default function TeacherDashboardPage() {
                             Active
                           </span>
                         ) : (
-                          <span className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-bold text-slate-500">
+                          <span className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-bold text-slate-700">
                             Inactive
                           </span>
                         )}
@@ -728,7 +728,7 @@ export default function TeacherDashboardPage() {
                     Upcoming Examinations
                   </h2>
 
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-700">
                     School-wide scheduled examinations.
                   </p>
                 </div>
@@ -750,7 +750,7 @@ export default function TeacherDashboardPage() {
                     No upcoming examinations
                   </h3>
 
-                  <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-slate-500">
+                  <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-slate-700">
                     Published examinations that have not yet ended will appear
                     here.
                   </p>
@@ -772,14 +772,14 @@ export default function TeacherDashboardPage() {
                             {exam.title || "Examination"}
                           </p>
 
-                          <p className="mt-1 text-xs leading-5 text-slate-500">
+                          <p className="mt-1 text-xs leading-5 text-slate-700">
                             {exam.subjectName || exam.subject || "Subject"}
                             {" • "}
                             {exam.className || "All applicable classes"}
                           </p>
 
                           <div className="mt-2 flex flex-wrap items-center gap-2">
-                            <span className="flex items-center gap-1.5 text-[10px] font-medium text-slate-400">
+                            <span className="flex items-center gap-1.5 text-[10px] font-medium text-slate-700">
                               <FaCalendarAlt />
                               {formatDate(
                                 exam.startDate || exam.availabilityStart
@@ -789,7 +789,7 @@ export default function TeacherDashboardPage() {
                             {formatTime(
                               exam.availabilityStart || exam.startDate
                             ) && (
-                              <span className="flex items-center gap-1.5 text-[10px] font-medium text-slate-400">
+                              <span className="flex items-center gap-1.5 text-[10px] font-medium text-slate-700">
                                 <FaClock />
                                 {formatTime(
                                   exam.availabilityStart || exam.startDate
@@ -819,7 +819,7 @@ export default function TeacherDashboardPage() {
                 Recent Activity
               </h2>
 
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-700">
                 Recent activity related to your teaching workspace.
               </p>
             </div>
@@ -834,7 +834,7 @@ export default function TeacherDashboardPage() {
                   <FaClock />
                 </div>
 
-                <p className="mt-3 text-xs text-slate-500">
+                <p className="mt-3 text-xs text-slate-700">
                   No recent activity to display.
                 </p>
               </div>
@@ -869,13 +869,13 @@ export default function TeacherDashboardPage() {
                       </p>
 
                       {activity.description && (
-                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                        <p className="mt-1 text-xs leading-5 text-slate-700">
                           {activity.description}
                         </p>
                       )}
 
                       {(activity.createdAt || activity.date) && (
-                        <p className="mt-1 text-[10px] text-slate-400">
+                        <p className="mt-1 text-[10px] text-slate-700">
                           {formatDate(activity.createdAt || activity.date)}
                         </p>
                       )}
@@ -888,7 +888,7 @@ export default function TeacherDashboardPage() {
 
           {/* FOOTER */}
           <div className="py-8 text-center">
-            <p className="text-[10px] text-slate-400">
+            <p className="text-[10px] text-slate-700">
               St. Peter Catholic College • Opposite Government College,
               Apata, Ibadan, Oyo State, Nigeria
             </p>

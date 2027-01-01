@@ -155,7 +155,7 @@ export default function TeacherClassesPage() {
               type="button"
               onClick={() => fetchClasses(true)}
               disabled={loading || refreshing}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-[#a90000] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-[#a90000] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <FaSyncAlt
                 className={refreshing ? "animate-spin" : ""}
@@ -295,10 +295,10 @@ export default function TeacherClassesPage() {
 
                     <div className="my-5 border-t border-slate-100" />
 
-                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                       <FaBookOpen className="text-[#a90000]" />
                       Assigned Subjects
-                      <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+                      <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-900">
                         {classItem.subjects?.length || 0}
                       </span>
                     </div>
@@ -308,14 +308,14 @@ export default function TeacherClassesPage() {
                         {classItem.subjects.map((subject) => (
                           <span
                             key={subject._id}
-                            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700"
+                            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-900"
                           >
                             {subject.name}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <p className="mt-3 text-sm text-slate-400">
+                      <p className="mt-3 text-sm text-slate-700">
                         No subjects listed for this class.
                       </p>
                     )}
@@ -351,7 +351,7 @@ export default function TeacherClassesPage() {
             </div>
           )}
 
-          <p className="mt-8 text-center text-xs text-slate-400">
+          <p className="mt-8 text-center text-xs text-slate-700">
             St. Peter Catholic College · For Faith • Knowledge • Service
           </p>
         </div>

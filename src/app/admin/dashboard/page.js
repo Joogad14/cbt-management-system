@@ -273,7 +273,7 @@ export default function AdminDashboard() {
         <div className="flex min-h-[calc(100vh-76px)] items-center justify-center bg-slate-100 px-5">
           <div className="text-center">
             <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-red-100 border-t-[#a90000]" />
-            <p className="font-semibold text-slate-600">
+            <p className="font-semibold text-slate-700">
               Loading Admin Dashboard...
             </p>
           </div>
@@ -380,7 +380,7 @@ export default function AdminDashboard() {
                       >
                         {card.value}
                       </p>
-                      <p className="mt-1 text-[11px] text-slate-400">
+                      <p className="mt-1 text-[11px] text-slate-700">
                         {card.description}
                       </p>
                     </div>
@@ -397,7 +397,7 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                    <span className="text-[10px] font-semibold text-slate-400">
+                    <span className="text-[10px] font-semibold text-slate-700">
                       View details
                     </span>
                     <FaArrowRight
@@ -417,7 +417,7 @@ export default function AdminDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-bold text-slate-900">System Overview</h2>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-slate-700">
                     Current system statistics
                   </p>
                 </div>
@@ -435,7 +435,7 @@ export default function AdminDashboard() {
                     <span className="text-3xl font-extrabold text-slate-900">
                       {totalRecords}
                     </span>
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-700">
                       Total Records
                     </span>
                   </div>
@@ -470,7 +470,7 @@ export default function AdminDashboard() {
                   <h2 className="font-bold text-slate-900">
                     Upcoming Examinations
                   </h2>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-slate-700">
                     Scheduled examinations from the examination calendar
                   </p>
                 </div>
@@ -490,10 +490,10 @@ export default function AdminDashboard() {
                     <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-[#a90000]">
                       <FaCalendarAlt className="text-xl" />
                     </div>
-                    <h3 className="mt-4 text-sm font-bold text-slate-700">
+                    <h3 className="mt-4 text-sm font-bold text-slate-900">
                       No Upcoming Examinations
                     </h3>
-                    <p className="mt-1 max-w-sm text-xs leading-5 text-slate-400">
+                    <p className="mt-1 max-w-sm text-xs leading-5 text-slate-700">
                       No examinations have been scheduled yet. Create an
                       examination and it will automatically appear here.
                     </p>
@@ -540,14 +540,14 @@ export default function AdminDashboard() {
                                   exam.name ||
                                   "Untitled Examination"}
                               </h3>
-                              <p className="mt-1 text-[11px] text-slate-400">
+                              <p className="mt-1 text-[11px] text-slate-700">
                                 {exam.subject || "Subject"} •{" "}
                                 {exam.className || "Class"}
                               </p>
                             </div>
                           </div>
 
-                          <div className="flex shrink-0 items-center gap-2 text-[11px] font-semibold text-slate-600 sm:text-xs">
+                          <div className="flex shrink-0 items-center gap-2 text-[11px] font-semibold text-slate-700 sm:text-xs">
                             <FaClock className="text-[#a90000]" />
                             {exam.availabilityStart && exam.availabilityEnd
                               ? `${startTime} – ${endTime}`
@@ -566,7 +566,7 @@ export default function AdminDashboard() {
           <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="mb-5">
               <h2 className="font-bold text-slate-900">Quick Actions</h2>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-700">
                 Frequently used administration tools
               </p>
             </div>
@@ -587,7 +587,7 @@ export default function AdminDashboard() {
                     <h3 className="mt-4 text-xs font-bold text-slate-800">
                       {action.title}
                     </h3>
-                    <p className="mt-1 text-[10px] leading-4 text-slate-400">
+                    <p className="mt-1 text-[10px] leading-4 text-slate-700">
                       {action.description}
                     </p>
                     <FaArrowRight className="mt-3 text-[9px] text-[#a90000] transition group-hover:translate-x-1" />
@@ -604,7 +604,7 @@ export default function AdminDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-bold text-slate-900">Recent Activity</h2>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-slate-700">
                     Latest completed examinations
                   </p>
                 </div>
@@ -615,10 +615,10 @@ export default function AdminDashboard() {
                 {recentActivities.length === 0 ? (
                   <div className="flex min-h-[170px] flex-col items-center justify-center rounded-2xl bg-slate-50 px-5 text-center">
                     <FaDatabase className="mb-3 text-2xl text-slate-300" />
-                    <p className="text-sm font-semibold text-slate-600">
+                    <p className="text-sm font-semibold text-slate-700">
                       No completed examinations yet
                     </p>
-                    <p className="mt-1 max-w-xs text-xs text-slate-400">
+                    <p className="mt-1 max-w-xs text-xs text-slate-700">
                       Examinations will appear here after their status changes
                       to Completed.
                     </p>
@@ -641,7 +641,7 @@ export default function AdminDashboard() {
                           <p className="mt-1 text-xs text-slate-500">
                             {activity.subject} • {activity.className}
                           </p>
-                          <p className="mt-1 text-[10px] text-slate-400">
+                          <p className="mt-1 text-[10px] text-slate-700">
                             Completed{" "}
                             {activity.completedAt
                               ? new Date(activity.completedAt).toLocaleString("en-NG", {

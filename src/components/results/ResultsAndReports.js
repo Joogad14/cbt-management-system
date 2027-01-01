@@ -1010,13 +1010,13 @@ console.log(
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <label className="mb-2 block text-sm font-semibold text-gray-700">
+            <label className="mb-2 block text-sm font-semibold text-gray-800">
               Examination Session
             </label>
             <select
               value={selectedSession}
               onChange={(e) => setSelectedSession(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
             >
               <option value="">Select session</option>
               {availableSessions.map((session) => (
@@ -1027,13 +1027,13 @@ console.log(
 
           {isSchoolStudents && (
             <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <label className="mb-2 block text-sm font-semibold text-gray-800">
                 Examination Term
               </label>
               <select
                 value={selectedTerm}
                 onChange={(e) => setSelectedTerm(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
               >
                 <option value="">Select term</option>
                 {filters.terms.map((term) => (
@@ -1046,13 +1046,13 @@ console.log(
           )}
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-gray-700">
+            <label className="mb-2 block text-sm font-semibold text-gray-800">
               Class
             </label>
             <select
               value={selectedClass}
               onChange={(e) => setSelectedClass(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
             >
               <option value="">All classes</option>
               {filters.classes.map((item) => (
@@ -1064,13 +1064,13 @@ console.log(
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-gray-700">
+            <label className="mb-2 block text-sm font-semibold text-gray-800">
               Subject
             </label>
             <select
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
             >
               <option value="">All subjects</option>
               {filters.subjects.map((subject) => (
@@ -1082,7 +1082,7 @@ console.log(
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-gray-700">
+            <label className="mb-2 block text-sm font-semibold text-gray-800">
               Search Student
             </label>
             <div className="relative">
@@ -1091,7 +1091,7 @@ console.log(
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Student name or ID"
-                className="w-full rounded-lg border border-gray-300 py-3 pl-10 pr-3 text-sm outline-none focus:border-[#a90000]"
+                className="w-full rounded-lg border border-gray-300 bg-white py-3 pl-10 pr-3 text-sm font-medium text-gray-900 placeholder:font-normal placeholder:text-gray-500 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
               />
             </div>
           </div>
@@ -1147,7 +1147,7 @@ console.log(
         ) : results.length === 0 ? (
           <div className="px-5 py-12 text-center">
             <FaClipboardList className="mx-auto text-4xl text-gray-300" />
-            <h3 className="mt-3 font-semibold text-gray-700">No examination results found</h3>
+            <h3 className="mt-3 font-semibold text-gray-800">No examination results found</h3>
             <p className="mt-1 text-sm text-gray-500">
               Try changing your filters or search criteria.
             </p>
@@ -1175,22 +1175,22 @@ console.log(
 
                 <div className="mt-2 space-y-1 text-sm text-gray-500">
                   <p>
-                    <span className="font-semibold text-gray-700">Student ID:</span>{" "}
+                    <span className="font-semibold text-gray-800">Student ID:</span>{" "}
                     {statement.student.studentId || "—"}
                   </p>
 
                   <p>
-                    <span className="font-semibold text-gray-700">Class:</span>{" "}
+                    <span className="font-semibold text-gray-800">Class:</span>{" "}
                     {statement.student.currentClass?.name || "—"}
                   </p>
 
                   <p>
-                    <span className="font-semibold text-gray-700">Session:</span>{" "}
+                    <span className="font-semibold text-gray-800">Session:</span>{" "}
                     {statement.session || "—"}
                   </p>
 
                   <p>
-                    <span className="font-semibold text-gray-700">Term:</span>{" "}
+                    <span className="font-semibold text-gray-800">Term:</span>{" "}
                     {statement.term?.replaceAll("_", " ") || "—"}
                   </p>
                 </div>
@@ -1209,7 +1209,7 @@ console.log(
                     {statement.subjects.map((subject) => (
                       <span
                         key={subject.subject._id}
-                        className="rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700"
+                        className="rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-800"
                       >
                         {subject.subject.name}
                       </span>
@@ -1268,19 +1268,19 @@ console.log(
                         <p className="mt-1 text-xs text-gray-500">{student?.studentId || "No Student ID"}</p>
                       </td>
                       <td className="px-5 py-4">
-                        <p className="font-medium text-gray-700">{examination?.title || "Untitled Examination"}</p>
-                        <p className="mt-1 text-xs text-gray-500">{examination?.examinationSession || ""}</p>
+                        <p className="font-medium text-gray-800">{examination?.title || "Untitled Examination"}</p>
+                        <p className="mt-1 text-xs text-gray-600">{examination?.examinationSession || ""}</p>
                       </td>
-                      <td className="px-5 py-4 text-gray-600">{subjectName}</td>
-                      <td className="px-5 py-4">
+                      <td className="px-5 py-4 text-gray-800">{subjectName}</td>
+                      <td className="px-5 py-4 text-gray-800">
                         {examination?.assessmentType
                           ? examination.assessmentType.replaceAll("_", " ")
                           : category === "COMMON_ENTRANCE" ? "COMMON ENTRANCE" : "EXAMINATION"}
                         {examination?.assessmentNumber ? ` ${examination.assessmentNumber}` : ""}
                       </td>
-                      <td className="px-5 py-4 font-semibold text-gray-700">
+                      <td className="px-5 py-4 font-semibold text-gray-800">
                         {latestAttempt.score ?? 0}
-                        <span className="text-gray-400"> / {latestAttempt.totalPossibleMarks ?? 0}</span>
+                        <span className="text-gray-600"> / {latestAttempt.totalPossibleMarks ?? 0}</span>
                       </td>
                       <td className="px-5 py-4">
                         <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700">
@@ -1356,7 +1356,7 @@ console.log(
             <p className="text-xs font-semibold uppercase text-gray-400">
               Admission Number
             </p>
-            <p className="mt-1 font-semibold text-gray-700">
+            <p className="mt-1 font-semibold text-gray-800">
               {selectedStudentStatement.student.studentId || "—"}
             </p>
           </div>
@@ -1365,7 +1365,7 @@ console.log(
             <p className="text-xs font-semibold uppercase text-gray-400">
               Class
             </p>
-            <p className="mt-1 font-semibold text-gray-700">
+            <p className="mt-1 font-semibold text-gray-800">
               {selectedStudentStatement.student.currentClass?.name || "—"}
             </p>
           </div>
@@ -1374,7 +1374,7 @@ console.log(
             <p className="text-xs font-semibold uppercase text-gray-400">
               Academic Session
             </p>
-            <p className="mt-1 font-semibold text-gray-700">
+            <p className="mt-1 font-semibold text-gray-800">
               {selectedStudentStatement.session || "—"}
             </p>
           </div>
@@ -1383,7 +1383,7 @@ console.log(
             <p className="text-xs font-semibold uppercase text-gray-400">
               Examination Term
             </p>
-            <p className="mt-1 font-semibold text-gray-700">
+            <p className="mt-1 font-semibold text-gray-800">
               {selectedStudentStatement.term?.replaceAll("_", " ") || "—"}
             </p>
           </div>
@@ -1392,7 +1392,7 @@ console.log(
             <p className="text-xs font-semibold uppercase text-gray-400">
               Subjects Recorded
             </p>
-            <p className="mt-1 font-semibold text-gray-700">
+            <p className="mt-1 font-semibold text-gray-800">
               {selectedStudentStatement.subjects.length}
             </p>
           </div>
@@ -1586,7 +1586,7 @@ console.log(
             <div className="flex flex-wrap justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase text-gray-400">Submitted Date</p>
-                <p className="mt-1 text-sm font-medium text-gray-700">
+                <p className="mt-1 text-sm font-medium text-gray-800">
                   {selectedAttempt.submittedAt ? new Date(selectedAttempt.submittedAt).toLocaleString() : "—"}
                 </p>
               </div>
@@ -1712,7 +1712,7 @@ console.log(
                               {index + 1}
                             </span>
 
-                          <span className="font-semibold text-gray-700">
+                          <span className="font-semibold text-gray-800">
                             Question {index + 1}
                           </span>
                         </div>
@@ -1791,7 +1791,7 @@ console.log(
 
                         {/* All Answer Options */}
                         <div>
-                          <h4 className="mb-3 text-sm font-bold text-gray-700">
+                          <h4 className="mb-3 text-sm font-bold text-gray-800">
                             Answer Options
                           </h4>
 
@@ -1839,7 +1839,7 @@ console.log(
 
                                     <div className="min-w-0 flex-1">
                                       <RichText
-                                        className="text-sm text-gray-700 [&_p]:mb-1 [&_strong]:font-bold [&_ul]:ml-5 [&_ul]:list-disc [&_ol]:ml-5 [&_ol]:list-decimal"
+                                        className="text-sm text-gray-800 [&_p]:mb-1 [&_strong]:font-bold [&_ul]:ml-5 [&_ul]:list-disc [&_ol]:ml-5 [&_ol]:list-decimal"
                                         content={optionText}
                                         />
 
@@ -1896,7 +1896,7 @@ console.log(
                               Explanation
                             </p>
                            <RichText
-                            className="mt-2 text-sm leading-6 text-gray-700 [&_p]:mb-2 [&_strong]:font-bold [&_ul]:ml-5 [&_ul]:list-disc [&_ol]:ml-5 [&_ol]:list-decimal"
+                            className="mt-2 text-sm leading-6 text-gray-800 [&_p]:mb-2 [&_strong]:font-bold [&_ul]:ml-5 [&_ul]:list-disc [&_ol]:ml-5 [&_ol]:list-decimal"
                             content={question.explanation}
                             />
                           </div>
@@ -2343,7 +2343,7 @@ console.log(
         Explanation
       </p>
       <RichText
-        className="leading-5 text-gray-700"
+        className="leading-5 text-gray-800"
         content={question.explanation}
       />
     </div>
@@ -2457,7 +2457,7 @@ console.log(
           St. Peter Catholic College
         </h1>
 
-        <p className="mt-1 text-sm font-semibold text-gray-700">
+        <p className="mt-1 text-sm font-semibold text-gray-800">
           For Faith • Knowledge • Service
         </p>
 
@@ -2497,7 +2497,7 @@ console.log(
                 <p className="text-xs font-semibold uppercase text-gray-400">
                   Admission Number
                 </p>
-                <p className="mt-1 font-semibold text-gray-700">
+                <p className="mt-1 font-semibold text-gray-800">
                   {selectedStatement.student.studentId}
                 </p>
               </div>
@@ -2506,7 +2506,7 @@ console.log(
                 <p className="text-xs font-semibold uppercase text-gray-400">
                   Class
                 </p>
-                <p className="mt-1 font-semibold text-gray-700">
+                <p className="mt-1 font-semibold text-gray-800">
                   {selectedStatement.student.currentClass?.name || "—"}
                 </p>
               </div>
@@ -2745,7 +2745,7 @@ console.log(
                         }}
                       >
                       <div className="flex flex-wrap items-center justify-between gap-2 bg-gray-50 px-4 py-3">
-                        <span className="font-bold text-gray-700">
+                        <span className="font-bold text-gray-800">
                           Question {question.questionNumber || index + 1}
                         </span>
 
@@ -2851,7 +2851,7 @@ console.log(
 
                         {question.options?.length > 0 && (
                           <div>
-                            <p className="mb-2 text-sm font-bold text-gray-700">
+                            <p className="mb-2 text-sm font-bold text-gray-800">
                               Answer Options
                             </p>
 
@@ -2933,7 +2933,7 @@ console.log(
 
                                       <div className="min-w-0 flex-1">
                                         <RichText
-                                          className="text-sm text-gray-700"
+                                          className="text-sm text-gray-800"
                                           content={
                                             typeof option === "object"
                                               ? option.optionText ||
@@ -3004,7 +3004,7 @@ console.log(
       Explanation
     </p>
     <RichText
-      className="text-sm leading-6 text-gray-700"
+      className="text-sm leading-6 text-gray-800"
       content={question.explanation}
     />
   </div>

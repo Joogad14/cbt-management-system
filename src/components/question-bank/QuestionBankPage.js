@@ -934,7 +934,7 @@ const [activating, setActivating] = useState(false);
                   setSearch(event.target.value)
                 }
                 placeholder="Search question, topic, option or explanation..."
-                className="w-full rounded-xl border border-gray-200 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-red-100"
+            className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
               />
             </div>
 
@@ -971,7 +971,7 @@ const [activating, setActivating] = useState(false);
             <div className="mt-4 grid gap-4 border-t border-gray-100 pt-4 sm:grid-cols-2 lg:grid-cols-4">
 
               <div>
-                <label className="mb-2 block text-xs font-semibold text-gray-600">
+                <label className="mb-2 block text-xs font-semibold text-gray-800">
                   Session
                 </label>
 
@@ -980,7 +980,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setSession(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Sessions
@@ -995,7 +995,7 @@ const [activating, setActivating] = useState(false);
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold text-gray-600">
+                <label className="mb-2 block text-xs font-semibold text-gray-800">
                   Subject
                 </label>
 
@@ -1004,7 +1004,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setSubject(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Subjects
@@ -1022,7 +1022,7 @@ const [activating, setActivating] = useState(false);
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold text-gray-600">
+                <label className="mb-2 block text-xs font-semibold text-gray-800">
                   Class
                 </label>
 
@@ -1031,7 +1031,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setClassId(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Classes
@@ -1058,7 +1058,7 @@ const [activating, setActivating] = useState(false);
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold text-gray-600">
+                <label className="mb-2 block text-xs font-semibold text-gray-800">
                   Level
                 </label>
 
@@ -1067,7 +1067,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setLevel(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Levels
@@ -1082,7 +1082,7 @@ const [activating, setActivating] = useState(false);
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold text-gray-600">
+                <label className="mb-2 block text-xs font-semibold text-gray-800">
                   Question Type
                 </label>
 
@@ -1091,7 +1091,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setQuestionType(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Types
@@ -1108,7 +1108,7 @@ const [activating, setActivating] = useState(false);
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold text-gray-600">
+                <label className="mb-2 block text-xs font-semibold text-gray-800">
                   Difficulty
                 </label>
 
@@ -1117,7 +1117,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setDifficulty(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Difficulties
@@ -1129,7 +1129,7 @@ const [activating, setActivating] = useState(false);
               </div>
 
               <div>
-                <label className="mb-2 block text-xs font-semibold text-gray-600">
+                <label className="mb-2 block text-xs font-semibold text-gray-800">
                   Status
                 </label>
 
@@ -1138,7 +1138,7 @@ const [activating, setActivating] = useState(false);
                   onChange={(event) =>
                     setStatus(event.target.value)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">
                     All Statuses

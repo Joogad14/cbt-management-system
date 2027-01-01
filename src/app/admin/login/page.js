@@ -358,7 +358,7 @@ export default function AdminLogin() {
 
                 <div className="relative">
 
-                  <FaEnvelope className="absolute left-5 top-1/2 -translate-y-1/2 text-lg text-slate-400 transition-colors duration-300 group-focus-within:text-[#a90000]" />
+                  <FaEnvelope className="absolute left-5 top-1/2 -translate-y-1/2 text-lg text-slate-700 transition-colors duration-300 group-focus-within:text-[#a90000]" />
 
                   <input
                     id="email"
@@ -369,7 +369,7 @@ export default function AdminLogin() {
                     required
                     autoComplete="email"
                     disabled={loading}
-                    className="w-full rounded-xl border border-slate-200 bg-white py-4 pl-14 pr-5 text-sm text-slate-800 outline-none transition-all duration-300 placeholder:text-slate-400 hover:border-slate-300 focus:border-[#b00000] focus:ring-4 focus:ring-red-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-4 pl-14 pr-5 text-sm text-slate-800 outline-none transition-all duration-300 placeholder:text-slate-700 hover:border-slate-300 focus:border-[#b00000] focus:ring-4 focus:ring-red-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-700"
                   />
 
                 </div>
@@ -388,7 +388,7 @@ export default function AdminLogin() {
 
                 <div className="relative">
 
-                  <FaLock className="absolute left-5 top-1/2 -translate-y-1/2 text-lg text-slate-400 transition-colors duration-300 group-focus-within:text-[#a90000]" />
+                  <FaLock className="absolute left-5 top-1/2 -translate-y-1/2 text-lg text-slate-700 transition-colors duration-300 group-focus-within:text-[#a90000]" />
 
                   <input
                     id="password"
@@ -399,7 +399,7 @@ export default function AdminLogin() {
                     required
                     autoComplete="current-password"
                     disabled={loading}
-                    className="w-full rounded-xl border border-slate-200 bg-white py-4 pl-14 pr-14 text-sm text-slate-800 outline-none transition-all duration-300 placeholder:text-slate-400 hover:border-slate-300 focus:border-[#b00000] focus:ring-4 focus:ring-red-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                    className="w-full rounded-xl border border-slate-200 bg-white py-4 pl-14 pr-14 text-sm text-slate-800 outline-none transition-all duration-300 placeholder:text-slate-700 hover:border-slate-300 focus:border-[#b00000] focus:ring-4 focus:ring-red-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-700"
                   />
 
                   <button
@@ -411,7 +411,7 @@ export default function AdminLogin() {
                         ? "Hide password"
                         : "Show password"
                     }
-                    className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-400 transition-all duration-300 hover:scale-110 hover:text-[#a90000] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-700 transition-all duration-300 hover:scale-110 hover:text-[#a90000] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {showPassword ? (
                       <FaEyeSlash />
@@ -447,7 +447,7 @@ export default function AdminLogin() {
                     <FaCheck className="text-[10px]" />
                   </span>
 
-                  <span className="text-sm font-medium text-slate-600">
+                  <span className="text-sm font-medium text-slate-700">
                     Remember me
                   </span>
 
@@ -540,7 +540,7 @@ export default function AdminLogin() {
                 For Faith | Knowledge | Service
               </p>
 
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="mt-2 text-xs text-slate-700">
                 Opposite Government College, Apata, Ibadan, Oyo State
               </p>
 

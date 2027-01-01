@@ -409,7 +409,7 @@ export default function SchoolStudentsPage() {
               School Students
             </h1>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-700">
               Manage students enrolled in the school&apos;s
               regular examination programme.
             </p>
@@ -465,7 +465,7 @@ export default function SchoolStudentsPage() {
         <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_220px_180px]">
             <div className="relative">
-              <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400" />
+              <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-700" />
 
               <input
                 type="text"
@@ -474,7 +474,7 @@ export default function SchoolStudentsPage() {
                   setSearch(event.target.value)
                 }
                 placeholder="Search by Student ID or name..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
+                className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm font-medium text-slate-900 placeholder:text-slate-700 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
               />
             </div>
 
@@ -483,7 +483,7 @@ export default function SchoolStudentsPage() {
               onChange={(event) =>
                 setClassFilter(event.target.value)
               }
-              className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
             >
               <option value="">All Classes</option>
 
@@ -499,7 +499,7 @@ export default function SchoolStudentsPage() {
               onChange={(event) =>
                 setStatusFilter(event.target.value)
               }
-              className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
             >
               <option value="">All Status</option>
               <option value="ACTIVE">Active</option>
@@ -510,13 +510,13 @@ export default function SchoolStudentsPage() {
 
         {/* TABLE */}
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-visible rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-5 py-4">
             <h2 className="font-bold text-slate-800">
               Student Records
             </h2>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-700">
               {students.length} student
               {students.length === 1 ? "" : "s"} found
             </p>
@@ -536,7 +536,7 @@ export default function SchoolStudentsPage() {
                 No students found
               </h3>
 
-              <p className="mt-1 max-w-md text-sm text-slate-500">
+              <p className="mt-1 max-w-md text-sm text-slate-700">
                 There are currently no school students matching
                 your search or filter.
               </p>
@@ -562,23 +562,23 @@ export default function SchoolStudentsPage() {
                 <table className="w-full min-w-[800px]">
                   <thead>
                     <tr className="border-b border-slate-100 bg-slate-50/70 text-left">
-                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-slate-700">
                         Student ID
                       </th>
 
-                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-slate-700">
                         Student Name
                       </th>
 
-                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-slate-700">
                         Class
                       </th>
 
-                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-4 text-xs font-bold uppercase tracking-wide text-slate-700">
                         Status
                       </th>
 
-                      <th className="px-5 py-4 text-right text-xs font-bold uppercase tracking-wide text-slate-500">
+                      <th className="px-5 py-4 text-right text-xs font-bold uppercase tracking-wide text-slate-700">
                         Action
                       </th>
                     </tr>
@@ -602,14 +602,14 @@ export default function SchoolStudentsPage() {
                           </p>
 
                           {student.email && (
-                            <p className="mt-0.5 text-xs text-slate-400">
+                            <p className="mt-0.5 text-xs text-slate-700">
                               {student.email}
                             </p>
                           )}
                         </td>
 
                         <td className="px-5 py-4">
-                          <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">
+                          <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-900">
                             {student.currentClass?.name ||
                               "Not Assigned"}
                           </span>
@@ -633,7 +633,7 @@ export default function SchoolStudentsPage() {
                                   : student._id
                               );
                             }}
-                            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-[#a90000]"
+                            className="rounded-lg p-2 text-slate-700 transition hover:bg-slate-100 hover:text-[#a90000]"
                           >
                             <FaEllipsisV />
                           </button>
@@ -671,23 +671,26 @@ export default function SchoolStudentsPage() {
                           {student.fullName}
                         </h3>
 
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-slate-700">
                           {student.currentClass?.name ||
                             "Not Assigned"}
                         </p>
                       </div>
 
                       <div className="relative">
+                       
                         <button
                           type="button"
-                          onClick={() =>
-                            setOpenMenu(
-                              openMenu === student._id
+                          onClick={(event) => {
+                            event.stopPropagation();
+
+                            setOpenMenu((current) =>
+                              current === student._id
                                 ? null
                                 : student._id
-                            )
-                          }
-                          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                            );
+                          }}
+                          className="relative z-50 rounded-lg p-2 text-slate-700 transition hover:bg-slate-100 hover:text-[#a90000]"
                         >
                           <FaEllipsisV />
                         </button>
@@ -715,7 +718,7 @@ export default function SchoolStudentsPage() {
                       onClick={() =>
                         openViewModal(student)
                       }
-                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#680000] hover:text-[#680000]"
+                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 py-2.5 text-sm font-semibold text-slate-900 transition hover:border-[#680000] hover:text-[#680000]"
                     >
                       <FaEye />
                       View Student
@@ -759,14 +762,14 @@ export default function SchoolStudentsPage() {
 
               {editingStudent && (
                 <div className="mb-5">
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-900">
                     Student ID
                   </label>
 
                   <input
                     value={editingStudent.studentId}
                     disabled
-                    className="w-full rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-500"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-700"
                   />
                 </div>
               )}
@@ -868,7 +871,7 @@ export default function SchoolStudentsPage() {
                     setEditingStudent(null);
                     setForm(emptyForm);
                   }}
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -1026,7 +1029,7 @@ export default function SchoolStudentsPage() {
                   setShowDeleteModal(false);
                   setStudentToDelete(null);
                 }}
-                className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Cancel
               </button>
@@ -1063,7 +1066,7 @@ function StatCard({
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-500">
+          <p className="text-sm font-medium text-slate-700">
             {title}
           </p>
 
@@ -1110,6 +1113,7 @@ function StatusBadge({ status }) {
   );
 }
 
+
 /* =========================
    ACTION MENU
 ========================= */
@@ -1123,20 +1127,18 @@ function ActionMenu({
 }) {
   return (
     <div
-      onClick={(event) =>
-        event.stopPropagation()
-      }
-      className={`absolute z-30 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-left shadow-xl ${
+      onClick={(event) => event.stopPropagation()}
+      className={`absolute z-50 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-left shadow-xl ${
         mobile
-          ? "right-0 top-10"
+          ? "right-0 top-full mt-1"
           : "right-5 top-12"
       }`}
     >
       <button
         type="button"
         onClick={() => onView(student)}
-        className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-700 transition hover:bg-red-50 hover:text-[#a90000]"
-        >
+        className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-900 transition hover:bg-red-50 hover:text-[#a90000]"
+      >
         <FaEye />
         View Student
       </button>
@@ -1144,20 +1146,18 @@ function ActionMenu({
       <button
         type="button"
         onClick={() => onEdit(student)}
-        className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-700 transition hover:bg-red-50 hover:text-[#a90000]"
-        >
+        className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-900 transition hover:bg-red-50 hover:text-[#a90000]"
+      >
         <FaEdit />
         Edit Student
       </button>
 
       <button
         type="button"
-        onClick={() => {
-          onEdit(student);
-        }}
-        className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-700 transition hover:bg-red-50 hover:text-[#a90000]"
-        >
-        <FaExchangeAlt  />
+        onClick={() => onEdit(student)}
+        className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-900 transition hover:bg-red-50 hover:text-[#a90000]"
+      >
+        <FaExchangeAlt />
         Change Class
       </button>
 
@@ -1165,13 +1165,14 @@ function ActionMenu({
         type="button"
         onClick={() => onDelete(student)}
         className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-red-600 transition hover:bg-red-50"
-        >
+      >
         <FaTrash />
         Delete Student
       </button>
     </div>
   );
 }
+
 
 /* =========================
    MODAL
@@ -1193,7 +1194,7 @@ function Modal({
             </h2>
 
             {subtitle && (
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-slate-700">
                 {subtitle}
               </p>
             )}
@@ -1202,7 +1203,7 @@ function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-2 text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
           >
             <FaTimes />
           </button>
@@ -1215,6 +1216,7 @@ function Modal({
     </div>
   );
 }
+
 
 /* =========================
    INPUT
@@ -1231,7 +1233,7 @@ function InputField({
 }) {
   return (
     <div>
-      <label className="mb-2 block text-sm font-semibold text-slate-700">
+      <label className="mb-2 block text-sm font-semibold text-slate-900">
         {label}
 
         {required && (
@@ -1248,7 +1250,7 @@ function InputField({
         onChange={onChange}
         placeholder={placeholder}
         required={required}
-        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
+        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-700 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
       />
     </div>
   );
@@ -1269,7 +1271,7 @@ function SelectField({
 }) {
   return (
     <div>
-      <label className="mb-2 block text-sm font-semibold text-slate-700">
+      <label className="mb-2 block text-sm font-semibold text-slate-900">
         {label}
 
         {required && (
@@ -1284,7 +1286,7 @@ function SelectField({
         value={value}
         onChange={onChange}
         required={required}
-        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
+        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
       >
         <option value="">
           {placeholder ||
@@ -1314,11 +1316,11 @@ function ProfileItem({
 }) {
   return (
     <div className="rounded-xl bg-slate-50 p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-700">
         {label}
       </p>
 
-      <div className="mt-1 text-sm font-semibold text-slate-700">
+      <div className="mt-1 text-sm font-semibold text-slate-900">
         {value}
       </div>
     </div>

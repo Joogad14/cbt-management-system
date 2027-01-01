@@ -244,7 +244,7 @@ if (requiresLogout) {
       <main className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
         <div className="text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-red-100 border-t-[#a90000]" />
-          <p className="mt-4 text-sm font-medium text-slate-600">
+          <p className="mt-4 text-sm font-medium text-slate-700">
             Preparing your examination...
           </p>
         </div>
@@ -260,7 +260,7 @@ if (requiresLogout) {
           <h2 className="mt-4 text-xl font-bold text-slate-800">
             Examination unavailable
           </h2>
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-slate-700">
             We could not load your examination information.
           </p>
           <button
@@ -310,7 +310,7 @@ const examinationTermLabels = {
               <h1 className="truncate text-sm font-extrabold uppercase tracking-wide text-[#680000] sm:text-base">
                 St. Peter Catholic College
               </h1>
-              <p className="text-[10px] font-medium text-slate-500 sm:text-xs">
+              <p className="text-[10px] font-medium text-slate-700 sm:text-xs">
                 For Faith • Knowledge • Service
               </p>
             </div>
@@ -338,7 +338,7 @@ const examinationTermLabels = {
             Examination Instructions
           </h2>
 
-          <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-500">
+          <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-700">
             Welcome. Please review your examination information and read
             the instructions carefully before proceeding.
           </p>
@@ -425,7 +425,7 @@ const examinationTermLabels = {
               {examination.title}
             </h3>
             {examination.description && (
-              <p className="mt-2 text-sm leading-6 text-slate-500">
+              <p className="mt-2 text-sm leading-6 text-slate-700">
                 {examination.description}
               </p>
             )}
@@ -531,7 +531,7 @@ const examinationTermLabels = {
             <FaArrowRight className="transition group-hover:translate-x-1" />
           </button>
 
-          <p className="mt-3 text-center text-xs text-slate-400">
+         <p className="mt-3 text-center text-xs font-medium text-slate-700">
             Your examination will begin after successful code verification.
           </p>
         </div>
@@ -539,7 +539,7 @@ const examinationTermLabels = {
 
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white px-4 py-6 text-center">
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-700">
           © {new Date().getFullYear()} St. Peter Catholic College.
           All rights reserved.
         </p>
@@ -583,7 +583,7 @@ const examinationTermLabels = {
             <form onSubmit={handleCodeVerification} className="p-6 sm:p-7">
               <label
                 htmlFor="securityCode"
-                className="mb-2 block text-sm font-bold text-slate-700"
+                className="mb-2 block text-sm font-bold text-slate-900"
               >
                 Examination Security Code
               </label>
@@ -635,7 +635,7 @@ const examinationTermLabels = {
                 type="button"
                 disabled={submitting}
                 onClick={() => setShowCodeModal(false)}
-                className="mt-3 w-full rounded-xl px-5 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+                className="mt-3 w-full rounded-xl px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -654,7 +654,7 @@ function InfoItem({ icon, label, value }) {
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-medium text-slate-400">{label}</p>
+        <p className="text-xs font-semibold text-slate-700">{label}</p>
         <p className="mt-1 break-words text-sm font-bold text-slate-800">
           {value || "Not specified"}
         </p>

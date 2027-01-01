@@ -579,9 +579,10 @@ function EditExaminationModal({
   };
 
   const inputClass =
-    "w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-red-100";
-
-  const labelClass = "mb-2 block text-sm font-medium text-gray-700";
+  "w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10";
+  
+  const labelClass =
+  "mb-2 block text-sm font-semibold text-gray-800";
 
   return (
     <ModalShell
@@ -1606,7 +1607,7 @@ useEffect(() => {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search by examination title, session, subject or class..."
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
+                className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
               />
             </div>
             <button
@@ -1637,7 +1638,7 @@ useEffect(() => {
                 <select
                   value={sessionFilter}
                   onChange={(event) => setSessionFilter(event.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">All sessions</option>
                   {sessions.map((session) => (
@@ -1655,7 +1656,7 @@ useEffect(() => {
                 <select
                   value={subjectFilter}
                   onChange={(event) => setSubjectFilter(event.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">All subjects</option>
                   {subjects.map((subject) => (
@@ -1673,7 +1674,7 @@ useEffect(() => {
                 <select
                   value={classFilter}
                   onChange={(event) => setClassFilter(event.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">All classes</option>
                   {classes.map((item) => (
@@ -1691,7 +1692,7 @@ useEffect(() => {
                 <select
                   value={statusFilter}
                   onChange={(event) => setStatusFilter(event.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 >
                   <option value="">All statuses</option>
                   {STATUS_OPTIONS.map((status) => (
@@ -1710,7 +1711,7 @@ useEffect(() => {
                   type="date"
                   value={dateFrom}
                   onChange={(event) => setDateFrom(event.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 />
               </div>
 
@@ -1723,7 +1724,7 @@ useEffect(() => {
                   value={dateTo}
                   min={dateFrom || undefined}
                   onChange={(event) => setDateTo(event.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm outline-none focus:border-[#a90000]"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 />
               </div>
 

@@ -969,7 +969,7 @@ if (remainingSeconds <= 0) {
                 ST. PETER CATHOLIC COLLEGE
               </h1>
 
-              <p className="mt-1 text-[10px] text-gray-500 sm:text-xs">
+              <p className="mt-1 text-[10px] font-medium text-gray-700 sm:text-xs">
                 For Faith • Knowledge • Service
               </p>
             </div>
@@ -991,7 +991,7 @@ if (remainingSeconds <= 0) {
             />
 
             <div>
-              <p className="hidden text-[9px] font-bold uppercase tracking-wider text-gray-500 sm:block">
+              <p className="hidden text-[9px] font-bold uppercase tracking-wider text-gray-700 sm:block">
                 Time remaining
               </p>
 
@@ -1025,11 +1025,11 @@ if (remainingSeconds <= 0) {
                   {examData.examination.title}
                 </h2>
 
-                <p className="mt-2 text-sm text-gray-500">
+                <p className="mt-2 text-sm font-medium text-gray-700">
                   {examData.student.fullName}
                 </p>
 
-                <p className="mt-1 text-xs font-semibold text-gray-400">
+                <p className="mt-1 text-xs font-semibold text-gray-700">
                   {examData.student.studentId}
                 </p>
               </div>
@@ -1105,7 +1105,7 @@ if (remainingSeconds <= 0) {
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 bg-white px-5 py-5 sm:px-7">
               <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400">
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-gray-700">
                   Question {currentNumber} of {questions.length}
                 </p>
 
@@ -1125,7 +1125,7 @@ if (remainingSeconds <= 0) {
 
             <div className="px-5 py-7 sm:px-7 sm:py-9">
               <div className="mb-5">
-                <p className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-400">
+                <p className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-700">
                   Question
                 </p>
 
@@ -1378,7 +1378,7 @@ if (remainingSeconds <= 0) {
                     }
                     maxLength={10000}
                     placeholder="Type your answer here..."
-                    className="w-full rounded-xl border-2 border-gray-200 bg-white px-4 py-4 text-base text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#a90000] focus:ring-4 focus:ring-red-50"
+                    className="w-full rounded-xl border-2 border-gray-200 p-4 text-sm leading-7 text-gray-800 placeholder:text-gray-600 outline-none transition focus:border-[#a90000] focus:ring-4 focus:ring-red-50"
                   />
 
                   <p className="mt-2 text-xs text-gray-400">
@@ -1410,7 +1410,7 @@ if (remainingSeconds <= 0) {
                     rows={4}
                     maxLength={10000}
                     placeholder="Write your answer here..."
-                    className="w-full rounded-xl border-2 border-gray-200 p-4 text-sm leading-7 outline-none transition focus:border-[#a90000] focus:ring-4 focus:ring-red-50"
+                    className="w-full rounded-xl border-2 border-gray-200 p-4 text-gray-800 placeholder:text-gray-600 text-sm leading-7 outline-none transition focus:border-[#a90000] focus:ring-4 focus:ring-red-50"
                   />
                 </div>
               )}
@@ -1659,7 +1659,7 @@ if (remainingSeconds <= 0) {
             Submit examination
           </button>
 
-          <p className="mt-3 text-center text-xs leading-5 text-gray-500">
+          <p className="mt-3 text-center text-xs leading-5 text-gray-700">
             Review your answers before submitting. You cannot
             change them after submission.
           </p>
@@ -1682,7 +1682,7 @@ if (remainingSeconds <= 0) {
                 Submit your examination?
               </h3>
 
-              <p className="mt-2 text-sm leading-6 text-gray-500">
+              <p className="mt-2 text-sm leading-6 text-gray-700">
                 Please review your progress before confirming.
               </p>
             </div>
@@ -1708,7 +1708,7 @@ if (remainingSeconds <= 0) {
                 </strong>
               </div>
 
-              <p className="pt-2 text-center text-xs leading-5 text-gray-500">
+              <p className="pt-2 text-center text-xs leading-5 text-gray-700">
                 Unanswered questions will remain blank. Once
                 submitted, you cannot return to this examination.
               </p>

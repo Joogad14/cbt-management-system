@@ -203,7 +203,7 @@ function AdminProfileContent() {
                       maxLength={120}
                       required
                       autoComplete="name"
-                      className="w-full rounded-xl border border-gray-200 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-100"
+                      className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm font-medium text-gray-900 placeholder:font-normal placeholder:text-gray-500 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                       placeholder="Enter your full name"
                     />
                   </div>
@@ -228,12 +228,12 @@ function AdminProfileContent() {
                       maxLength={254}
                       required
                       autoComplete="email"
-                      className="w-full rounded-xl border border-gray-200 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-100"
+                      className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm font-medium text-gray-900 placeholder:font-normal placeholder:text-gray-500 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                       placeholder="Enter your email address"
                     />
                   </div>
 
-                  <p className="mt-2 text-xs leading-5 text-gray-500">
+                  <p className="mt-2 text-xs font-medium leading-5 text-gray-600">
                     Use this email address the next time you sign in.
                   </p>
                 </div>

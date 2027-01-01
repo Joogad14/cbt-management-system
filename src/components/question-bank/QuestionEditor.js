@@ -4099,11 +4099,11 @@ return ( <div className="min-h-screen bg-gray-50"> <div className="mx-auto w-ful
             }
           />
 
-          <EditorContent
-            editor={
-              questionEditor
-            }
-          />
+          <div className="question-editor-content">
+            <EditorContent
+              editor={questionEditor}
+            />
+          </div>
         </div>
 
         {/* IMAGE INPUT */}

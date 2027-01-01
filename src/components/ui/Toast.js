@@ -103,10 +103,10 @@ export default function Toast({
             shrink-0
             rounded-lg
             p-1.5
-            text-slate-400
+            text-slate-700
             transition
             hover:bg-slate-100
-            hover:text-slate-700
+            hover:text-slate-900
           "
         >
           <FaTimes className="text-xs" />

@@ -537,7 +537,7 @@ setAssignedCategories(
                   )}
                 </p>
 
-                <p className="text-[10px] text-slate-400">
+                <p className="text-[10px] text-slate-700">
                   Teacher Workspace
                 </p>
               </div>
@@ -556,7 +556,7 @@ setAssignedCategories(
                     {teacher?.fullName?.charAt(0) || "T"}
                   </div>
 
-                  <FaChevronDown className="hidden text-[9px] text-slate-400 sm:block" />
+                  <FaChevronDown className="hidden text-[9px] text-slate-700 sm:block" />
                 </button>
 
                 {profileOpen && (
@@ -582,7 +582,7 @@ setAssignedCategories(
                       onClick={() =>
                         setProfileOpen(false)
                       }
-                      className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-600 transition hover:bg-slate-50"
+                      className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50"
                     >
                       <FaCog />
 

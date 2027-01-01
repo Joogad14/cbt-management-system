@@ -1136,7 +1136,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
               <h1 className="text-2xl font-bold text-gray-900">
                 Exam Access Codes
               </h1>
-              <p className="mt-1 text-sm text-gray-600">
+              <p className="mt-1 text-sm text-gray-700">
                 Manage examination security codes and retake permissions
                 for {categoryLabel} examinations.
               </p>
@@ -1229,7 +1229,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search examinations..."
-              className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100"
+              className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-3 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
             />
           </div>
         </div>
@@ -1287,7 +1287,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                           {exam.subjectName || "No subject specified"}
                         </p>
                       </td>
-                      <td className="px-5 py-4 text-sm text-gray-600">
+                      <td className="px-5 py-4 text-sm text-gray-700">
                         <p>{exam.examinationSession || "—"}</p>
                         <p className="mt-1 text-xs text-gray-500">
                           {Array.isArray(exam.classNames) &&
@@ -1358,7 +1358,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                     </span>
                   </div>
 
-                  <div className="mt-3 space-y-1 text-sm text-gray-600">
+                  <div className="mt-3 space-y-1 text-sm text-gray-700">
                     <p>
                       <span className="font-medium">Session:</span>{" "}
                       {exam.examinationSession || "—"}
@@ -1455,11 +1455,11 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                       <h3 className="font-bold text-gray-900">
                         Examination Security Code
                       </h3>
-                      <p className="mt-1 text-sm leading-6 text-gray-600">
+                      <p className="mt-1 text-sm leading-6 text-gray-700">
                         A shared access code used by students to enter this
                         examination.
                       </p>
-                      <p className="mt-2 text-sm">
+                      <p className="mt-2 text-sm text-gray-700">
                         Status:{" "}
                         <span
                           className={
@@ -1484,7 +1484,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                       !currentExamCanPrepare
                     }
                     onClick={() => handleGenerateCode(selectedExam)}
-                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-red-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-900 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-600"
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-red-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-900 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-700"
                   >
                     <FaKey />
                     {selectedExam.hasSecurityCode
@@ -1540,7 +1540,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
           <h3 className="font-bold text-gray-900">
             Individual Student Examination Passwords
           </h3>
-          <p className="mt-1 text-sm leading-6 text-gray-600">
+          <p className="mt-1 text-sm leading-6 text-gray-700">
             Generate examination passwords for eligible School Students.
             Existing active passwords are preserved.
           </p>
@@ -1567,7 +1567,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
     onClick={() =>
       handleGenerateStudentPasswords(selectedExam, false)
     }
-    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-800 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-600"
+    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-purple-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-800 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-700"
   >
     <FaUsers />
     Generate for All Eligible
@@ -1597,7 +1597,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                       value={studentSearch}
                       onChange={(event) => setStudentSearch(event.target.value)}
                       placeholder="Search students..."
-                      className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-red-700 focus:ring-2 focus:ring-red-100"
+                      className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-3 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                     />
                   </div>
                 </div>
@@ -1648,7 +1648,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                         onClick={() =>
                           handleGenerateStudentPasswords(selectedExam, true)
                         }
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-purple-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-purple-800 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-600"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-purple-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-purple-800 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-700"
                       >
                         <FaKey />
                         Generate for Selected ({selectedStudentIds.length})
@@ -1664,7 +1664,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                           selectedStudentIds.length === 0
                         }
                         onClick={authorizeSelectedRetakes}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-600"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-700"
                       >
                         <FaCheckCircle />
                         Authorize Selected Students ({selectedStudentIds.length})
@@ -1733,7 +1733,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                                   <span
                                     className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
                                       !hasDisplayedAttempt(student)
-                                        ? "bg-gray-100 text-gray-600"
+                                        ? "bg-gray-100 text-gray-700"
                                         : student.retakeAuthorized
                                         ? "bg-blue-100 text-blue-800"
                                         : isFinishedAttempt(student)
@@ -1969,7 +1969,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                 <h3 className="text-lg font-bold text-gray-900">
                   {confirmation.title}
                 </h3>
-                <p className="mt-2 text-sm leading-6 text-gray-600">
+                <p className="mt-2 text-sm leading-6 text-gray-700">
                   {confirmation.message}
                 </p>
               </div>
@@ -2039,13 +2039,13 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
           <p className="text-sm font-semibold text-gray-900">
             {retakeStudent.fullName}
           </p>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 text-sm text-gray-700">
             {retakeStudent.studentId}
             {retakeStudent.currentClass
               ? ` • ${retakeStudent.currentClass}`
               : ""}
           </p>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-sm text-gray-700">
             Previous attempt:{" "}
             <span className="font-semibold text-gray-900">
               {getAttemptLabel(retakeStudent)}
@@ -2102,14 +2102,14 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
         </label>
 
         {category === "SCHOOL_STUDENTS" && (
-          <p className="text-xs leading-5 text-gray-600">
+          <p className="text-xs leading-5 text-gray-700">
             The backend will rotate the student&apos;s active examination
             password and return the new password if authorization succeeds.
           </p>
         )}
 
         {category === "COMMON_ENTRANCE" && (
-          <p className="text-xs leading-5 text-gray-600">
+          <p className="text-xs leading-5 text-gray-700">
             Authorization will be recorded specifically for this Common
             Entrance examination. No replacement password will be generated.
             The student must still use the shared examination access code.
@@ -2137,7 +2137,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
             retakeReason.trim().length < 5 ||
             retakeReason.trim().length > 500
           }
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-900 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-600"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-900 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-700"
         >
           {processing ? (
             <FaSyncAlt className="animate-spin" />
@@ -2251,7 +2251,7 @@ const currentExamWithinAccessWindow = isWithinAccessWindow(selectedExam);
                                 ? "Hide credential"
                                 : "Reveal credential"
                             }
-                            className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:bg-gray-100"
+                            className="rounded-lg border border-gray-200 p-2 text-gray-700 hover:bg-gray-100"
                           >
                             {revealedPasswords[index] ? (
                               <FaEyeSlash />

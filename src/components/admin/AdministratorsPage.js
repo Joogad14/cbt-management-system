@@ -512,16 +512,14 @@ setCurrentAdmin(
               <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
 
               <input
-                type="text"
-                value={search}
-                onChange={(event) =>
-                  setSearch(
-                    event.target.value
-                  )
-                }
-                placeholder="Search administrator name, email or role..."
-                className="w-full rounded-lg border border-gray-200 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
-              />
+              type="text"
+              value={search}
+              onChange={(event) =>
+                setSearch(event.target.value)
+              }
+              placeholder="Search administrator name, email or role..."
+              className="w-full rounded-lg border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+            />
 
             </div>
 
@@ -755,7 +753,7 @@ setCurrentAdmin(
                                         administrator
                                       )
                                     }
-                                    className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-700 transition hover:bg-red-50 hover:text-[#a90000]"
+                                    className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-900 transition hover:bg-red-50 hover:text-[#a90000]"
                                     >
                                     <FaEdit className="text-[#a90000]" />
                                     Edit Administrator
@@ -871,7 +869,7 @@ setCurrentAdmin(
                         })
                       }
                       placeholder="Enter administrator's full name"
-                      className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                     />
 
                   </div>
@@ -899,7 +897,7 @@ setCurrentAdmin(
                         })
                       }
                       placeholder="administrator@example.com"
-                      className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                     />
 
                   </div>
@@ -925,7 +923,7 @@ setCurrentAdmin(
                             event.target.value,
                         })
                       }
-                      className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                     >
 
                       <option value="EXAMINATION_ADMIN">

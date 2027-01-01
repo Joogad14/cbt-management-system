@@ -920,14 +920,14 @@ export default function TeachersPage() {
               <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
 
               <input
-                type="text"
-                value={search}
-                onChange={(event) =>
-                  setSearch(event.target.value)
-                }
-                placeholder="Search teacher name, ID, email or phone..."
-                className="w-full rounded-lg border border-gray-200 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
-              />
+              type="text"
+              value={search}
+              onChange={(event) =>
+                setSearch(event.target.value)
+              }
+              placeholder="Search teacher name, ID, email or phone..."
+              className="w-full rounded-lg border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+            />
 
             </div>
 
@@ -1162,7 +1162,7 @@ export default function TeachersPage() {
                                   teacher
                                 )
                               }
-                              className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-700 transition hover:bg-red-50 hover:text-[#a90000]"
+                              className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-900 transition hover:bg-red-50 hover:text-[#a90000]"
                             >
                               <FaLink className="text-[#a90000]" />
                               Manage Assignment
@@ -1174,7 +1174,7 @@ export default function TeachersPage() {
                                   teacher
                                 )
                               }
-                              className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-700 transition hover:bg-red-50 hover:text-[#a90000]"
+                              className="flex w-full items-center gap-3 px-4 py-3 text-xs font-semibold text-slate-900 transition hover:bg-red-50 hover:text-[#a90000]"
                             >
                             <FaEdit className="text-[#a90000]" />
                               Edit Teacher
@@ -1274,7 +1274,7 @@ export default function TeachersPage() {
                         })
                       }
                       placeholder="Enter teacher's full name"
-                      className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                     />
 
                   </div>
@@ -1297,7 +1297,7 @@ export default function TeachersPage() {
                         })
                       }
                       placeholder="teacher@example.com"
-                      className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                     />
 
                   </div>
@@ -1307,7 +1307,7 @@ export default function TeachersPage() {
 
                     <label className="mb-2 block text-sm font-semibold text-gray-700">
                       Phone Number
-                      <span className="ml-1 text-xs font-normal text-gray-400">
+                      <span className="ml-1 text-xs font-normal text-gray-600">
                         (Optional)
                       </span>
                     </label>
@@ -1323,7 +1323,7 @@ export default function TeachersPage() {
                         })
                       }
                       placeholder="080XXXXXXXX"
-                      className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 placeholder:text-gray-500 placeholder:font-normal outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                     />
 
                   </div>
@@ -1762,7 +1762,7 @@ export default function TeachersPage() {
                               event.target.value
                             )
                           }
-                          className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                         >
 
                           <option value="SCHOOL_STUDENTS">
@@ -1794,7 +1794,7 @@ export default function TeachersPage() {
                             )
                           }
                           disabled={loadingClasses}
-                          className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10 disabled:bg-gray-50"
+                          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10 disabled:bg-gray-100 disabled:text-gray-600"
                         >
 
                           <option value="">
@@ -1849,7 +1849,7 @@ export default function TeachersPage() {
                             !assignmentForm.class ||
                             loadingSubjects
                           }
-                          className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10 disabled:bg-gray-50"
+                          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10 disabled:bg-gray-100 disabled:text-gray-600"
                         >
 
                           <option value="">

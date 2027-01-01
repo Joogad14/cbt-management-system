@@ -94,7 +94,7 @@ return ( <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow
       </h3>
 
       {description && (
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-700">
           {description}
         </p>
       )}
@@ -128,7 +128,7 @@ className={`w-full ${width} max-h-[90vh] overflow-y-auto rounded-2xl bg-white sh
         type="button"
         onClick={onClose}
         disabled={closeDisabled}
-        className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <FaTimes />
       </button>
@@ -142,10 +142,10 @@ className={`w-full ${width} max-h-[90vh] overflow-y-auto rounded-2xl bg-white sh
 }
 
 function EmptyState({ message }) {
-return ( <div className="flex flex-col items-center justify-center px-6 py-14 text-center"> <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400"> <FaUserGraduate className="text-xl" /> </div>
+return ( <div className="flex flex-col items-center justify-center px-6 py-14 text-center"> <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-700"> <FaUserGraduate className="text-xl" /> </div>
 
 
-  <h3 className="mt-4 text-base font-bold text-slate-700">
+  <h3 className="mt-4 text-base font-bold text-slate-900">
     No students found
   </h3>
 
@@ -975,7 +975,7 @@ return ( <AdminLayout> <div className="space-y-6">
       <button
         type="button"
         onClick={openHistoryModal}
-        className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-[#a90000]/30 hover:bg-[#a90000]/5 hover:text-[#a90000]"
+        className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 shadow-sm transition hover:border-[#a90000]/30 hover:bg-[#a90000]/5 hover:text-[#a90000]"
       >
         <FaHistory />
         Promotion History
@@ -1038,7 +1038,7 @@ return ( <AdminLayout> <div className="space-y-6">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {/* CURRENT CLASS */}
           <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
+            <label className="mb-2 block text-sm font-semibold text-slate-900">
               Current Class
             </label>
 
@@ -1046,7 +1046,7 @@ return ( <AdminLayout> <div className="space-y-6">
               <select
                 value={currentClass}
                 onChange={handleCurrentClassChange}
-                className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 py-3 pr-10 text-sm font-medium text-slate-700 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 py-3 pr-10 text-sm font-medium text-slate-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
               >
                 <option value="">
                   Select class
@@ -1062,18 +1062,18 @@ return ( <AdminLayout> <div className="space-y-6">
                 ))}
               </select>
 
-              <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400" />
+              <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-700" />
             </div>
           </div>
 
           {/* SEARCH */}
           <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
+            <label className="mb-2 block text-sm font-semibold text-slate-900">
               Search Student
             </label>
 
             <div className="relative">
-              <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400" />
+              <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-700" />
 
               <input
                 type="text"
@@ -1082,14 +1082,14 @@ return ( <AdminLayout> <div className="space-y-6">
                   setSearch(event.target.value)
                 }
                 placeholder="Search name or student ID..."
-                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
+                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-700 focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
               />
             </div>
           </div>
 
           {/* DESTINATION */}
           <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
+            <label className="mb-2 block text-sm font-semibold text-slate-900">
               Promote To
             </label>
 
@@ -1100,7 +1100,7 @@ return ( <AdminLayout> <div className="space-y-6">
                   !currentClass ||
                   !destinationClass
                 }
-                className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-10 text-sm font-semibold text-[#a90000] outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10 disabled:cursor-not-allowed disabled:text-slate-400"
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-10 text-sm font-semibold text-[#a90000] outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10 disabled:cursor-not-allowed disabled:text-slate-700"
               >
                 {!destinationClass ? (
                   <option value="">
@@ -1119,7 +1119,7 @@ return ( <AdminLayout> <div className="space-y-6">
                 )}
               </select>
 
-              <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400" />
+              <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-700" />
             </div>
           </div>
         </div>
@@ -1130,7 +1130,7 @@ return ( <AdminLayout> <div className="space-y-6">
             type="button"
             onClick={selectAllVisible}
             disabled={!filteredStudents.length}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#a90000]/30 hover:bg-[#a90000]/5 hover:text-[#a90000] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:border-[#a90000]/30 hover:bg-[#a90000]/5 hover:text-[#a90000] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FaCheck />
             {allVisibleSelected
@@ -1142,7 +1142,7 @@ return ( <AdminLayout> <div className="space-y-6">
             type="button"
             onClick={clearSelection}
             disabled={!selectedStudents.length}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FaTimes />
             Clear
@@ -1304,22 +1304,22 @@ return ( <AdminLayout> <div className="space-y-6">
                           </div>
 
                           <div>
-                            <p className="font-semibold text-slate-700">
+                            <p className="font-semibold text-slate-900">
                               {student.fullName}
                             </p>
 
-                            <p className="text-xs text-slate-400">
+                            <p className="text-xs text-slate-700">
                               {student.gender || "Student"}
                             </p>
                           </div>
                         </div>
                       </td>
 
-                      <td className="px-5 py-4 text-sm font-medium text-slate-600">
+                      <td className="px-5 py-4 text-sm font-medium text-slate-700">
                         {student.studentId}
                       </td>
 
-                      <td className="px-5 py-4 text-sm font-semibold text-slate-700">
+                      <td className="px-5 py-4 text-sm font-semibold text-slate-900">
                         {getClassDisplayName(
                           student.currentClass
                         )}
@@ -1342,7 +1342,7 @@ return ( <AdminLayout> <div className="space-y-6">
                           className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
                             selected
                               ? "bg-[#a90000] text-white hover:bg-[#8f0000]"
-                              : "border border-slate-200 bg-white text-slate-600 hover:border-[#a90000]/30 hover:text-[#a90000]"
+                              : "border border-slate-200 bg-white text-slate-700 hover:border-[#a90000]/30 hover:text-[#a90000]"
                           }`}
                         >
                           {selected
@@ -1400,11 +1400,11 @@ return ( <AdminLayout> <div className="space-y-6">
                         </div>
 
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-slate-700">
+                          <p className="truncate font-semibold text-slate-900">
                             {student.fullName}
                           </p>
 
-                          <p className="mt-1 text-xs text-slate-400">
+                          <p className="mt-1 text-xs text-slate-700">
                             {student.studentId}
                           </p>
                         </div>
@@ -1420,7 +1420,7 @@ return ( <AdminLayout> <div className="space-y-6">
                         className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                           selected
                             ? "bg-[#a90000] text-white"
-                            : "border border-slate-200 bg-white text-slate-600"
+                            : "border border-slate-200 bg-white text-slate-700"
                         }`}
                       >
                         {selected
@@ -1432,11 +1432,11 @@ return ( <AdminLayout> <div className="space-y-6">
 
                   <div className="ml-8 mt-3 grid grid-cols-2 gap-3">
                     <div className="rounded-lg bg-slate-50 p-3">
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-slate-700">
                         Current Class
                       </p>
 
-                      <p className="mt-1 text-sm font-semibold text-slate-700">
+                      <p className="mt-1 text-sm font-semibold text-slate-900">
                         {getClassDisplayName(
                           student.currentClass
                         )}
@@ -1482,7 +1482,7 @@ return ( <AdminLayout> <div className="space-y-6">
 
         <p className="mt-2 text-sm leading-6 text-slate-500">
           You are about to promote{" "}
-          <span className="font-bold text-slate-700">
+          <span className="font-bold text-slate-900">
             {selectedStudents.length} student
             {selectedStudents.length === 1
               ? ""
@@ -1523,7 +1523,7 @@ return ( <AdminLayout> <div className="space-y-6">
               setPromotionModal(false)
             }
             disabled={promoting}
-            className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cancel
           </button>
@@ -1570,11 +1570,11 @@ return ( <AdminLayout> <div className="space-y-6">
         </div>
       ) : !history.length ? (
         <div className="flex min-h-[220px] flex-col items-center justify-center text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-700">
             <FaHistory className="text-xl" />
           </div>
 
-          <h3 className="mt-4 font-bold text-slate-700">
+          <h3 className="mt-4 font-bold text-slate-900">
             No promotion history
           </h3>
 
@@ -1617,18 +1617,18 @@ return ( <AdminLayout> <div className="space-y-6">
                   className="border-b border-slate-100 last:border-0"
                 >
                   <td className="px-4 py-4">
-                    <p className="font-semibold text-slate-700">
+                    <p className="font-semibold text-slate-900">
                       {record.student?.fullName ||
                         "Unknown Student"}
                     </p>
 
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-xs text-slate-700">
                       {record.student?.studentId ||
                         "—"}
                     </p>
                   </td>
 
-                  <td className="px-4 py-4 text-sm font-medium text-slate-600">
+                  <td className="px-4 py-4 text-sm font-medium text-slate-700">
                     {getClassDisplayName(
                       record.fromClass
                     ) || "—"}
@@ -1643,7 +1643,7 @@ return ( <AdminLayout> <div className="space-y-6">
                     </span>
                   </td>
 
-                  <td className="px-4 py-4 text-sm text-slate-600">
+                  <td className="px-4 py-4 text-sm text-slate-700">
                     {record.promotedBy?.fullName ||
                       "—"}
                   </td>

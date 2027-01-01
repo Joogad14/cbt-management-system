@@ -910,7 +910,7 @@ const handleConfirmDelete = async () => {
 
             <div className="relative">
 
-              <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-400" />
+              <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-700" />
 
               <input
                 type="text"
@@ -929,7 +929,7 @@ const handleConfirmDelete = async () => {
                   }
                 }}
                 placeholder="Search candidate ID or name..."
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm text-slate-700 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-11 pr-4 text-sm text-slate-900 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
               />
 
             </div>
@@ -946,7 +946,7 @@ const handleConfirmDelete = async () => {
                   0
                 );
               }}
-              className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-700 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
+              className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
             >
               <option value="">
                 All Classes
@@ -974,7 +974,7 @@ const handleConfirmDelete = async () => {
                   0
                 );
               }}
-              className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-700 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
+              className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition focus:border-[#a90000] focus:bg-white focus:ring-2 focus:ring-red-100"
             >
               <option value="">
                 All Status
@@ -1083,7 +1083,7 @@ const handleConfirmDelete = async () => {
                             </p>
 
                             {candidate.email && (
-                              <p className="mt-1 text-xs text-slate-400">
+                              <p className="mt-1 text-xs text-slate-700">
                                 {
                                   candidate.email
                                 }
@@ -1095,7 +1095,7 @@ const handleConfirmDelete = async () => {
 
                         <td className="px-5 py-4">
 
-                          <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
+                          <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">
                             {getClassName(
                               candidate
                             )}
@@ -1103,7 +1103,7 @@ const handleConfirmDelete = async () => {
 
                         </td>
 
-                        <td className="px-5 py-4 text-sm text-slate-600">
+                        <td className="px-5 py-4 text-sm text-slate-700">
                           {candidate.gender ===
                           "MALE"
                             ? "Male"
@@ -1205,11 +1205,11 @@ const handleConfirmDelete = async () => {
 
               <FaUserGraduate className="mx-auto text-3xl text-slate-300" />
 
-              <p className="mt-3 text-sm font-semibold text-slate-600">
+              <p className="mt-3 text-sm font-semibold text-slate-700">
                 No Common Entrance candidates found.
               </p>
 
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-700">
                 Try adjusting your search or filters.
               </p>
 
@@ -1597,7 +1597,7 @@ const handleConfirmDelete = async () => {
                 type="button"
                 onClick={closeModal}
                 disabled={saving}
-                className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -1667,7 +1667,7 @@ const handleConfirmDelete = async () => {
 
       {/* Candidate Information */}
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-        <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-700">
           Candidate
         </p>
 
@@ -1680,11 +1680,11 @@ const handleConfirmDelete = async () => {
         </p>
 
         <div className="mt-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-700">
             Class
           </p>
 
-          <p className="mt-1 text-sm font-semibold text-slate-700">
+          <p className="mt-1 text-sm font-semibold text-slate-900">
             {getClassName(deleteCandidate)}
           </p>
         </div>
@@ -1703,7 +1703,7 @@ const handleConfirmDelete = async () => {
           type="button"
           onClick={closeModal}
           disabled={deleting}
-          className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           Cancel
         </button>
@@ -1866,7 +1866,7 @@ const handleConfirmDelete = async () => {
 
                   <div>
 
-                    <p className="text-sm font-semibold text-slate-700">
+                    <p className="text-sm font-semibold text-slate-900">
                       Examination Password
                     </p>
 
@@ -1900,7 +1900,7 @@ const handleConfirmDelete = async () => {
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   Close
                 </button>
@@ -2036,7 +2036,7 @@ const handleConfirmDelete = async () => {
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Close
               </button>
@@ -2105,7 +2105,7 @@ const handleConfirmDelete = async () => {
                   Parent/Guardian email
                 </p>
 
-                <p className="mt-1 break-all text-sm font-medium text-slate-700">
+                <p className="mt-1 break-all text-sm font-medium text-slate-900">
                   {
                     selectedCandidate.parentGuardianEmail ||
                     "No email available"
@@ -2138,7 +2138,7 @@ const handleConfirmDelete = async () => {
                   disabled={
                     resettingPassword
                   }
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                  className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -2413,7 +2413,7 @@ function ActionButton({
       className={`flex w-full items-center gap-3 px-4 py-2.5 text-sm transition ${
         danger
           ? "text-red-600 hover:bg-red-50"
-          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+          : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
       }`}
     >
       <span className="w-4 text-center">
@@ -2436,11 +2436,11 @@ function InfoItem({
   return (
     <div>
 
-      <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+      <p className="text-[11px] font-bold uppercase tracking-wide text-slate-700">
         {label}
       </p>
 
-      <p className="mt-1 truncate text-sm font-semibold text-slate-700">
+      <p className="mt-1 truncate text-sm font-semibold text-slate-900">
         {value}
       </p>
 
@@ -2464,7 +2464,7 @@ function FormInput({
   return (
     <label className="block">
 
-      <span className="text-xs font-bold text-slate-600">
+      <span className="text-xs font-bold text-slate-700">
         {label}
 
         {required && (
@@ -2481,7 +2481,7 @@ function FormInput({
         onChange={onChange}
         placeholder={placeholder}
         required={required}
-        className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#a90000] focus:ring-2 focus:ring-red-100"
+        className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-700 focus:border-[#a90000] focus:ring-2 focus:ring-red-100"
       />
 
     </label>
@@ -2503,7 +2503,7 @@ function FormSelect({
   return (
     <label className="block">
 
-      <span className="text-xs font-bold text-slate-600">
+      <span className="text-xs font-bold text-slate-700">
         {label}
 
         {required && (
@@ -2520,7 +2520,7 @@ function FormSelect({
           value={value}
           onChange={onChange}
           required={required}
-          className="mt-1.5 h-11 w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-10 text-sm text-slate-700 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-red-100"
+          className="mt-1.5 h-11 w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-10 text-sm text-slate-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-red-100"
         >
           {options.map(
             (option) => (
@@ -2534,7 +2534,7 @@ function FormSelect({
           )}
         </select>
 
-        <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 mt-[3px] -translate-y-1/2 text-xs text-slate-400" />
+        <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 mt-[3px] -translate-y-1/2 text-xs text-slate-700" />
 
       </div>
 
@@ -2590,11 +2590,11 @@ function DetailItem({
   return (
     <div>
 
-      <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+      <p className="text-[11px] font-bold uppercase tracking-wide text-slate-700">
         {label}
       </p>
 
-      <p className="mt-1 break-words text-sm font-semibold text-slate-700">
+      <p className="mt-1 break-words text-sm font-semibold text-slate-900">
         {value}
       </p>
 
@@ -2708,7 +2708,7 @@ function ModalShell({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-2 text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
             aria-label="Close modal"
           >
             <FaTimes />
@@ -2762,11 +2762,11 @@ function EmptyTable() {
 
         <FaUserGraduate className="mx-auto text-3xl text-slate-300" />
 
-        <p className="mt-3 text-sm font-semibold text-slate-600">
+        <p className="mt-3 text-sm font-semibold text-slate-700">
           No Common Entrance candidates found.
         </p>
 
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-700">
           Try adjusting your search or filters.
         </p>
 

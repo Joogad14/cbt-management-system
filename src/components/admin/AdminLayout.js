@@ -565,7 +565,7 @@ export default function AdminLayout({ children }) {
                   )}
                 </p>
 
-                <p className="text-[10px] text-slate-400">
+                <p className="text-[10px] text-slate-700">
                   School Administration
                 </p>
               </div>
@@ -583,7 +583,7 @@ export default function AdminLayout({ children }) {
                     {admin?.fullName?.charAt(0) || "A"}
                   </div>
 
-                  <FaChevronDown className="hidden text-[9px] text-slate-400 sm:block" />
+                  <FaChevronDown className="hidden text-[9px] text-slate-700 sm:block" />
                 </button>
 
                 {profileOpen && (
@@ -602,7 +602,7 @@ export default function AdminLayout({ children }) {
                     <Link
                       href="/admin/settings"
                       onClick={() => setProfileOpen(false)}
-                      className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-600 transition hover:bg-slate-50"
+                      className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50"
                     >
                       <FaCog />
 

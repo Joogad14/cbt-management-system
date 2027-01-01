@@ -201,7 +201,7 @@ function SelectField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
-        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-red-100 disabled:cursor-not-allowed disabled:bg-gray-100"
+        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500"
       >
         <option value="">{placeholder}</option>
 
@@ -861,7 +861,7 @@ export default function TeacherResultsAndReports({
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search student name or ID..."
-                  className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-[#a90000] focus:ring-2 focus:ring-red-100"
+                  className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-3 text-sm font-medium text-gray-900 placeholder:font-normal placeholder:text-gray-500 outline-none transition focus:border-[#a90000] focus:ring-2 focus:ring-[#a90000]/10"
                 />
               </div>
 
